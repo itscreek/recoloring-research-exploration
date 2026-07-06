@@ -1,0 +1,13 @@
+pytest
+networkx
+scipy
+pandas
+matplotlib
+typer
+pydantic
+graphviz
+rich
+hypothesis
+jsonlines
+ruff
+tqdm

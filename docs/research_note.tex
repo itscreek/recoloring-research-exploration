@@ -1,0 +1,921 @@
+\documentclass[master]{kuisthesis}		% 修士論文(和文)
+
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+\usepackage[dvipdfmx]{graphicx}
+\usepackage{xcolor}
+\usepackage[ruled]{algorithm2e}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{cleveref}
+\usepackage{array} 
+\usepackage{arydshln} 
+
+\theoremstyle{definition}
+\newtheorem{thm}{定理}[section]
+\newtheorem{lem}[thm]{補題}
+\newtheorem{prop}[thm]{命題}
+\newtheorem{cor}[thm]{系}
+\newtheorem{dfn}[thm]{定義}
+\newtheorem{rem}[thm]{注}
+
+\newtheorem*{thm*}{定理}
+\newtheorem*{clm*}{主張}
+
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}%
+  \normalfont \topsep6\p@\@plus6\p@\relax
+  \trivlist
+  \item\relax
+  {\bfseries
+  #1\@addpunct{.}}\hspace\labelsep\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+\crefname{section}{}{}
+\creflabelformat{section}{#2#1#3}
+
+\crefname{subsection}{}{}
+\creflabelformat{subsection}{#2#1節#3}
+
+\crefname{equation}{式}{式}
+\crefname{figure}{図}{図}
+\crefname{table}{表}{表}
+\crefname{algorithm}{Algorithm}{Algorithm}
+
+\crefname{thm}{定理}{定理}
+\crefname{lem}{補題}{補題}
+\crefname{prop}{命題}{命題}
+\crefname{cor}{系}{系}
+\crefname{dfn}{定義}{定義}  
+\crefname{rem}{注}{注}
+
+\newcommand{\crefpairconjunction}{と}
+\newcommand{\crefrangeconjunction}{から}
+\newcommand{\crefmiddleconjunction}{，}
+\newcommand{\creflastconjunction}{，および}
+
+\renewcommand{\proofname}{\textbf{証明}}
+
+% 定理環境使用する際に\sectionコマンドの代わりに用いる．
+% 定理番号出力のために\thesectionを変更する．
+\newcommand{\sectionforthm}[1]{
+    \renewcommand{\thesection}{第\arabic{section}章}
+    \section{#1}
+    \renewcommand{\thesection}{\arabic{section}}
+}
+
+% 表の罫線を太くする．
+\newcommand{\bhline}[1]{\noalign{\hrule height #1}}   
+
+\newcommand{\Rarrow}{
+    \overrightarrow{R}
+}
+\newcommand{\GAlphaBeta}{
+    \overrightarrow{G}_{\alpha,\beta}
+}
+\newcommand{\GOneAlphaBeta}{
+    \overrightarrow{G}^1_{\alpha,\beta}
+}
+\newcommand{\GTwoAlphaBeta}{
+    \overrightarrow{G}^2_{\alpha,\beta}
+}
+\newcommand{\PRarrow}{
+    \mathscr{P}_{\Rarrow}
+}
+
+\def\LATEX{{\rm (L\kern-.36em\raise.3ex\hbox{\sc a})\TeX}}
+\def\LATex{\iLATEX\small}
+\def\iLATEX#1{L\kern-.36em\raise.3ex\hbox{#1\bf A}\kern-.15em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}
+\def\LATEXe{\ifx\LaTeXe\undefined \LaTeX 2e\else\LaTeXe\fi}
+\def\LATExe{\ifx\LaTeXe\undefined \iLATEX\scriptsize 2e\else\LaTeXe\fi}
+\let\EM\bf
+\def\|{\verb|}
+\def\<{\(\langle\)}
+\def\>{\(\rangle\)}
+\def\CS#1{{\tt\string#1}}
+
+\jtitle[彩色遷移問題が貪欲法で判定可能となる遷移制約の条件について]%	% 和文題目（内容梗概／目次用）
+	{彩色遷移問題が貪欲法で判定可能となる遷移制約の条件について}	% 和文題目
+\etitle{On Conditions of Reconfiguration Constraints for Recoloring Problems Solvable via a Greedy Algorithm}	% 英文題目
+\jauthor{浦川 樹}				% 和文著者名
+\eauthor{Itsuki Urakawa}			% 英文著者名
+\supervisor{川原 純 准教授}			% 指導教員名
+% 修士論文の場合は専攻名を選択．特別研究報告書の場合は単に無視される．
+\course{通信情報システム}
+\date{2025年1月30日}				% 提出年月日
+
+
+\begin{document}
+\maketitle					% 「とびら」の出力
+
+\begin{jabstract}				% 和文梗概
+    組合せ遷移問題とは，組合せ問題の二つの実行可能解，初期解と目標解が与えられ，初期解から目標解へと遷移できるかを判定する問題である．組合せ遷移問題は独立集合遷移問題や最短経路遷移問題など様々な組合せ問題に対して研究されている．この中でも\(k\)彩色遷移問題は最も基本的な問題の一つである．\(k\)彩色遷移問題では，無向グラフ\(G\)とその\(k\)彩色\(\alpha,\beta\)が与えられ，\(k\)彩色であることを保ったまま，一度に一つの頂点の色を変更していくことで\(\alpha\)から\(\beta\)へと遷移させるできるかを判定する．\(k\)彩色遷移問題は\(k \leqq 3\)のとき多項式時間で解け，\(k \geqq 4\)のときPSPACE完全であることが知られている．
+
+    本研究では遷移制約下の彩色遷移問題を扱う．遷移制約とは，直接色を変えることのできる組合せを制限する制約で，色集合\(\{0,1,\dots, k - 1\}\)を頂点とする有向グラフ\(\Rarrow\)で与えられる．遷移制約\(\Rarrow\)の孤\((c,d)\)は頂点の色を一回で\(c\)から\(d\)へと変更してよいことを表す．\(\Rarrow\)のグラフクラスによって，\(\Rarrow\)遷移制約下の彩色遷移問題の計算量を分類する研究が行われている．特に\(\Rarrow\)がマルチツリーと呼ばれる有向グラフのとき，ある条件(S)を満たす遷移制約\(\Rarrow\)の下での彩色遷移問題は多項式時間で解けることがわかっている．
+
+    マルチツリー遷移制約下の彩色遷移問題の計算量の分類を推し進める目的で，遷移問題が多項式時間可解となるようなマルチツリー遷移制約に関する研究を行った．まず，マルチツリー遷移制約下の彩色遷移問題に対する貪欲法を導入した．この貪欲法は多項式時間アルゴリズムであるが，任意のマルチツリー遷移制約下で正しく判定できるわけではない．そこで，遷移問題が貪欲法で判定可能となるような遷移制約となるための三つの十分条件(CP)，(CV)，(NCE)を導入した．これらの条件は，本研究で導入した，マルチツリーに対して定まるパス関係グラフ\(\PRarrow\)に関する条件になっている．また，これらの条件を用いて計算機実験を行い，10頂点以下の多向木はすべていずれかの条件をみたすことを発見した．これはすなわち，10頂点以下の多向木はすべて貪欲法で判定可能となるような遷移制約であることを意味する．さらに，\(\Rarrow\)遷移制約下の彩色遷移問題がNP完全となるような頂点数30の多向木\(\Rarrow\)を発見した．これは遷移問題がNP完全となるような既知の多向木よりも頂点数が小さい．
+\end{jabstract}
+
+\begin{eabstract}				% 英文梗概
+    In a combinatorial reconfiguration problem, we are given two feasible solutions to some combinatorial problem and asked to transform one into the other. The \(k\)-recoloring problem stands out as one of the most fundamental problems within the field of combinatorial reconfiguration. In this problem, given a graph \(G\) and two \(k\)-colorings \(\alpha, \beta\) of \(G\),  the task is to determine whether there exists a sequence \((\alpha = \gamma_0, \gamma_1, \dots, \gamma_\ell = \beta)\) of \(k\)-colorings such that \(\gamma_i\) can be obtained from \(\gamma_{i-1}\) by changing the color of one vertex. The \(k\)-recoloring problem is solvable in polynomial time when \(k \leqq 3\), while it becomes PSPACE-complete if \(k \geqq 4\).
+
+    In this study, we investigate the recoloring problem under the reconfiguration constraint. The reconfiguration constraint restricts changing the color in each step. The constraint is formulated as a directed graph \(\Rarrow\), where the vertices represent the colors. If there exists an arc \((c,d)\) in \(\Rarrow\), we can change the color of a vertex from \(c\) to \(d\) in a single step. It is demonstrated that the problem is solvable in polynomial time if \(\Rarrow\) is a multitree satisfying a condition (S).
+    % It is also known that there exists a polytree (a subclass of multitree) such that the problem is NP-complete.
+
+    We study the multitree reconfiguration constraints that generate the corresponding recoloring problems solvable in polynomial time. Initially, we introduce a greedy algorithm for the problem under the multitree constraint, which is a polynomial-time algorithm. However, this algorithm does not always yield correct answers under any multitree constraints. Consequently, we formulate three sufficient conditions (CP), (CV), and (NCE) for a multitree constraint that guarantees the solvability of the problem using the greedy algorithm. Subsequently, we check these conditions for polytrees using computers. Our findings reveal that every polytree with 10 or fewer vertices satisfies either of these conditions. Furthermore, we discover a polytree such that the corresponding problem is NP-complete. The number of vertices of this polytree is 30, which is less than the number of vertices of the polytree previously known to generate the NP-complete problem.
+\end{eabstract}
+
+\tableofcontents				% 目次の出力
+
+\sectionforthm{はじめに}\label{sec:intro}		% 本文の開始
+\textbf{組合せ遷移問題}とは，組合せ問題の二つの実行可能解（初期解と目標解）が与えられたときに，初期解から目標解に「遷移」させることができるかを問う問題である．「遷移」は実行可能解の系列であり，各ステップにおいて定められたルールの下で実行可能解から他の実行可能解へと推移させる．組合せ遷移問題の最も身近な例の一つはスライディングブロックパズルであろう．スライディングブロックパズルの一種である15パズルは，\(4 \times 4\)のボードの上に1から15までの数字が書かれた15枚の駒があり，それをスライドさせていくことで目的の盤面を目指すゲームである．15パズルは初期盤面から目的盤面へと遷移させる組合せ遷移問題と考えることができる．15パズルにおいて，実行可能解は15枚の駒によって可能な配置一つ一つであり，1ステップの推移におけるルールは空いているブロックに駒を動かすことである．
+
+組合せ遷移問題は現実問題にも現れ，その一例が電力の配電制御である\cite{ITO20111054}．配電網は停電時の影響を小さくするため，複数の経路から配電できるように設計されている．点検や故障といった理由で配電経路の切り替えを必要とする場合があるが，その切り替え途中においても電力供給は維持し続けなければならない．このように条件を満たしながら現在の配電経路を所望の経路に切り替える問題は組合せ遷移問題として定式化することができる．
+
+組合せ遷移問題では，実行可能解に推移のルールによって定まる隣接関係を導入し，初期解から目標解に到達するような実行可能解のみからなる系列が存在するかを判定する．頂点が実行可能解であり枝が実行可能解の隣接関係を表す\textbf{解空間グラフ}を考えると，組合せ遷移問題は解空間グラフの連結性や到達性を判定する問題と考えることもできる．組合せ遷移問題は様々な組合せ問題に対して研究されており，代表的なものとして，グラフ彩色遷移問題\cite{bonsma2009finding,cereceda2011finding,Johnson2016,hatanaka2015list}，独立集合遷移問題\cite{ito_et_al:LIPIcs.MFCS.2022.58,ITO20111054,bousquet2017token,hearn2005pspace}，最短経路遷移問題\cite{kaminski2011shortest,bonsma2013complexity}などが挙げられる．
+
+\textbf{\(k\)彩色遷移問題}は組合せ遷移分野の中で最も基本的な問題の1つである．\(G\)を無向グラフとする．写像\(\alpha:V(G) \to \{0,1,\dots,k-1\}\)が任意の枝\(\{v,w\} \in E(G)\)に対し\(\alpha(v) \neq \alpha(w)\)を満たすとき，\(\alpha\)を\(G\)の\textbf{\(k\)彩色}と呼ぶ．
+\textbf{\(k\)彩色遷移問題}とは，無向グラフ\(G\)とその\(k\)彩色\(\alpha,\beta: V(G) \to \{0,1,\dots,k-1\}\)が与えられたとき，\(k\)彩色の系列\((\alpha = \gamma_0,\dots,\gamma_\ell = \beta)\)が存在するかを判定する問題である．ただし，各\(i \in \{1,\dots,\ell\}\)において\(\gamma_i\)は\(\gamma_{i-1}\)のある一つの頂点の色を変えて得られるものでなければならない．
+したがって，\(k\)彩色遷移問題の解空間グラフにおいて，頂点は\(G\)の\(k\)彩色であり，\(k\)彩色\(\gamma\)と\(\gamma'\)は\(|\{v \in V(G)~|~\gamma(v) \neq \gamma'(v)\}| = 1\)のとき隣接している．
+
+\(k\)彩色遷移問題は様々な観点から計算量の解析が行われている．
+色数\(k\)に関して，\(k\)彩色遷移問題は，\(k \leqq 3\)のとき多項式時間で解け\cite{cereceda2011finding}，\(k \geqq 4\)のときPSPACE完全\cite{bonsma2009finding}であることが知られている．一方，\(k\)彩色問題，すなわち無向グラフに\(k\)彩色が存在するかを判定する問題は，\(k \leqq 2\)のとき多項式時間で解け，\(k \geqq 3\)のときNP完全\cite{gareyNPcomplete}であることに注意されたい．また，長さが高々\(\ell\)であるような遷移系列が存在するかを問う，\(\ell\)でパラメータ化した\(k\)彩色遷移問題に関しても研究が行われている．\(k \leqq 3\)のときこの問題は多項式時間で解け，\(k \geqq 4\)においては\(\ell\)をパラメータとしたFPTであることが証明されている\cite{Johnson2016}．
+
+入力\(G\)のグラフクラスによる計算量の分類も研究されている．BonsmaとCereceda~\cite{bonsma2009finding}は\(G\)が二部グラフと平面的グラフのときの\(k\)彩色遷移問題に関して解析を行った．この研究において，二部グラフにおける\(k\)彩色遷移問題は\(k \geqq 4\)でPSPACE完全であることが示された．平面的グラフにおいては\(4 \leqq k \leqq 6\)でPSPACE完全だが，\(k \geqq 7\)のとき多項式時間可解，より正確には解空間グラフが連結となって全てのインスタンスがYesインスタンスであることがわかった．また，彼らは\(G\)が二部グラフかつ平面的グラフである\(k\)彩色遷移問題は\(k = 4\)のときPSPACE完全であり，\(k \geqq 5\)のとき解空間グラフが連結となって全てのインスタンスがYesインスタンスであることも示している．また，\(G\)のパス幅に関しても研究が行われており，パス幅が1のときは多項式時間で解け，パス幅が2のときはPSPACE完全であることが知られている\cite{hatanaka2015list}．
+\(G\)のグラフクラスを固定した際の解空間グラフの連結性に関する研究も行われている．Bonamyら\cite{bonamy2014reconfiguration}は，\(G\)が\(\ell\)彩色可能な弦グラフであるとき，任意の\(k \geqq \ell + 1\)に対して\(k\)彩色遷移問題の解空間グラフが連結であることを示した．
+
+\(k\)彩色遷移問題を一般化した問題も多く取り扱われている．そのうちの一つが\textbf{グラフ準同型遷移問題}\cite{BREWSTER20161,BREWSTER20181708,wrochna2020homomorphism}である．ここで，無向グラフ\(G\)から\(H\)への\textbf{準同型写像}あるいは\(G\)の\textbf{\(H\)彩色}とは，写像\(\alpha : V(G) \to V(H)\)であって任意の\(\{u,v\} \in E(G)\)に対して\(\{\alpha(u),\alpha(v)\} \in E(H)\)を満たすものである．\(k\)頂点完全グラフを\(K_k\)とするとき，\(k\)彩色と\(K_k\)彩色は等価である．\(G\)とその\(H\)彩色\(\alpha, \beta\)が与えられたときに\(\alpha\)から\(\beta\)へ遷移できるかを問う問題のことをグラフ準同型遷移問題といい，これは\(k\)彩色遷移問題の一般化となっている．その他にも，さらなる一般化として\textbf{制約充足遷移問題}\cite{bonsma2014complexity, gopalan2009connectivity}が研究されている．
+
+組合せ遷移問題特有の制約を加えて\(k\)彩色遷移問題を分析する目的で，Osawaら\cite{osawa2017complexity}により\textbf{遷移制約}が導入された．遷移制約は頂点集合が色集合\(\{0,1,\dots,k-1\}\)であるような有向グラフ\(\Rarrow\)で与えられる．このとき，\textbf{\(\Rarrow\)遷移制約下の彩色遷移問題}は以下のように定義される．\\
+
+\begin{description}
+    \item[\underline{\(\Rarrow\)遷移制約下の彩色遷移問題}]
+    \item[入力] 無向グラフ\(G\)とその\(k\)彩色\(\alpha,\beta : V(G) \to \{0,1,\dots,k-1\}\)
+    \item[問題] \(G\)の\(k\)彩色の系列\(\mathcal{W} = (\alpha = \gamma_0,\dots,\gamma_n = \beta)\)が存在するかを判定する．ただし，任意の\(i \in \{1,\dots,n\}\)に対し，\(v \in V(G)\)が存在して\((\gamma_{i-1}(v),\gamma_i(v)) \in A(\Rarrow)\)を満たしかつ任意の\(w \in V(G) \setminus \{v\}\)に対し\(\gamma_{i-1}(w) = \gamma_i(w)\)を満たすとする．このような系列\(\mathcal{W}\)を\textbf{\((\alpha,\beta)\)-遷移系列}と呼ぶ．\\
+\end{description}
+
+\(\Rarrow\)の弧は，頂点において直接色を変えることを許す色のペアを表す．すなわち\((c,d) \in A(\Rarrow)\)のときに限り，頂点の色を\(c\)から\(d\)に1回で変更することができる．無向グラフ\(R\)に対しても同様に\textbf{\(R\)遷移制約下の彩色遷移問題}を定義することができる．\(K_k\)遷移制約下の彩色遷移問題は通常の\(k\)彩色遷移問題と等価である．
+
+Osawaら\cite{osawa2017complexity}は\(R\)が二つ以上のサイクルを含む，もしくは最大次数が4以上のとき，\(R\)遷移制約下の彩色遷移問題がPSPACE完全であることを示した．また，\(R\)の最大次数が2以下のとき，この問題が多項式時間で解けることが示されている\cite{osawa2018algorithms}．この結果を踏まえると，3彩色遷移問題が多項式時間で解けるのは，対応する遷移制約\(R = K_3\)がサイクルであるからであると理解することができる．また，\(k \geqq 4\)のときの\(k\)彩色遷移問題がPSPACE完全であるのは，対応する遷移制約\(R = K_k\)が二つ以上のサイクルを含むからと考えることができる．
+
+遷移制約が有向グラフ\(\Rarrow\)であるときの具体的な既存研究について述べる前にいくつか有向グラフに関する用語を定義する．まず，有向グラフ\(D\)に対し，その頂点\(v_0, v_1, \dots, v_k\)とその孤\(e_0, e_1, \dots, e_{k-1}\)の交互列\(v_0, e_0, v_1, e_1, \dots, e_{k-1}, v_k\)であって，すべての\(i \in \{0, 1, \dots, k - 1\}\)において\(e_i = (v_i, v_{i+1})\)を満たすものを\(D\)の長さ\(k\)の\textbf{有向歩道}という．以降，有向歩道\(v_0, e_0, v_1, e_1, \dots, e_{k-1}, v_k\)のことを孤を省略して\((v_0, v_1,\dots, v_k)\)と書く．また有向歩道のうち頂点の重複がないものを\textbf{有向パス}という．有向歩道\((v_0, v_1,\dots, v_k)\)のうち，最初と最後の頂点のみが一致し(\(v_0 = v_k\))，それ以外に頂点の重複がないものを\textbf{有向サイクル}という．有向サイクルがない有向グラフを\textbf{有向非巡回グラフ}(\textbf{Directed Acyclic Graph; DAG})とよぶ．また，枝の向きを無視して得られる無向グラフが木であるようなDAGのことを\textbf{多向木}という．そして，DAG \(D\)であって，任意の2頂点\(c,d \in V(D)\)に対し\(c\)から\(d\)への有向パスが高々一つしか存在しないもの\textbf{マルチツリー}という．\cref{fig:multitree}にマルチツリーの例を示す．一方，\cref{fig:DAG-not-multitree}の有向グラフはDAGであるがマルチツリーではない．多向木はマルチツリーのサブクラスである．
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.4\linewidth]{images/multitree.pdf}
+    \caption{マルチツリー}
+    \label{fig:multitree}
+\end{figure}
+
+\begin{figure}[tbp]
+    \begin{center}
+        \includegraphics[width=0.55\linewidth]{images/DAG_not_multitree.pdf}
+        \caption{DAGであるがマルチツリーではない有向グラフ}
+        \label{fig:DAG-not-multitree}
+    \end{center}
+\end{figure}
+
+Fujiiら\cite{fujii_et_al:LIPIcs.ISAAC.2022.4}は\(\Rarrow\)が有向サイクルのとき\(\Rarrow\)遷移制約下の彩色遷移問題が多項式時間で解けることを示した．また，\(\Rarrow\)がDAGのとき，遷移問題がNPに属することは容易に確かめられる．
+Osawa~\cite{osawaphd2020}は\(\Rarrow\)遷移制約下の彩色遷移問題がNP完全となる頂点数37の多向木\(\Rarrow\)が存在することを示した．一方で，Fujiiら\cite{fujii_et_al:LIPIcs.ISAAC.2022.4}により，マルチツリー\(\Rarrow\)が以下の条件(S)を満たすとき，\(\Rarrow\)遷移制約下の彩色遷移問題は多項式時間で解けることが示された．
+\begin{description}
+    \item[(S)]  \(c_0, c_1, \dots, c_\ell\)を\(\Rarrow\)の有向パスとし，\(i,j \in \{0, 1, \dots, \ell\}\)とする．\(c_i\)の入次数が2以上で\(c_j\)の出次数も2以上であるならば，\(i \leq j, i = \ell, j = 0\)のいずれかが成り立つ．
+\end{description}
+浦川\cite{urakawa2023}は尾付き有向キャタピラと呼ばれる多向木のサブクラスを導入し，\(\Rarrow\)が尾付き有向キャタピラのとき，\(\Rarrow\)遷移制約下の彩色遷移問題が多項式時間で解けることを示した．また，\(\Rarrow\)が複数の有向キャタピラを適切に接合して得られるマルチツリー，接合尾付き有向キャタピラであるときも，多項式時間で解けることを示した．
+
+遷移制約\(\Rarrow\)はそのグラフクラスによって計算量を分類する目的で導入されたが，\(\Rarrow\)がマルチツリーのときに限っても完全なる分類は得られていない．そこで，本研究の目的は\(\Rarrow\)がマルチツリーのときの\(\Rarrow\)遷移制約下の彩色遷移問題の計算量の分類を推し進めることである．
+
+本研究では，まずマルチツリー遷移制約下の彩色遷移問題に対する多項式時間アルゴリズムである\textbf{貪欲法}を導入する．ただ，一般のマルチツリー\(\Rarrow\)に対する\(\Rarrow\)遷移制約下の彩色遷移問題において，貪欲法が常に正しい判定を行うとは限らない．そこで，本研究では貪欲法で正しく判定可能となるような遷移制約となるための十分条件(CP)，(CV)，(NCE)を与えた．また，12頂点以下の全ての多向木に対し，これら三つの条件を満たすかどうかの計算機実験を行った．それにより，10頂点以下の多向木は全て貪欲法で判定可能となるような遷移制約であることがわかった．最後に，\(\Rarrow\)遷移制約下の彩色遷移問題がNP完全となるような頂点数30の多向木\(\Rarrow\)を発見した．これはOsawa~\cite{osawaphd2020}により発見された多向木よりも頂点数が少ない．
+
+本稿の構成は以下である．まず\cref{sec:preliminaries}で以降の議論の際に必要となる用語や補題などの導入を行う．次に\cref{sec:greedy}で貪欲法を導入し，貪欲法で判定可能となるような遷移制約となるための十分条件(CP)，(CV)，(NCE)を導入する．そして，\cref{sec:experiments}では多向木における計算機実験について述べる．\cref{sec:np-comp}では，\(\Rarrow\)遷移制約下の彩色遷移問題がNP完全となるような新たな\(\Rarrow\)について論じる．最後に，\cref{sec:conclusion}においてまとめを述べる．
+
+\sectionforthm{準備}
+\label{sec:preliminaries}
+無向グラフ\(G\)に対し，その頂点集合を\(V(G)\)，枝集合を\(E(G)\)と書く．また，有向グラフ\(D\)に対し，その頂点集合を\(V(D)\)，孤(有向枝)集合を\(A(D)\)と書く．DAG \(D\)の頂点\(c,d \in V(D)\)に対し，\(D\)において\(c\)から\(d\)に至るパスが存在するとき\(c \leq d\)と書くことにする．\(D\)がマルチツリーのとき，\(c \in V(D)\)から\(d \in V(D)\)に至るパスが存在するならばそのパスは一意に定まる．よってそのパスを\([c,d] = \{e \in V(D) \mid c \leq e \leq d\}\)と表す．
+
+本稿では特に\(\Rarrow\)がマルチツリーであるときの\(\Rarrow\)遷移制約下の彩色遷移問題を考える．以下では特に断らない限り，\(\Rarrow\)はマルチツリーとする．
+
+\subsection{遷移可能性の必要条件と十分条件}\label{subsec:necessary_and_sufficient_condition}
+本節では，\(\Rarrow\)遷移制約下の彩色遷移問題において遷移可能であるための必要条件と十分条件について述べる．
+
+無向グラフ\(G\)と\(k\)彩色\(\alpha,\beta\)が与えられたとき，\(\alpha\)から\(\beta\)へ遷移可能ならば，任意の頂点\(v \in V(G)\)において\(\Rarrow\)上で\(\alpha(v)\)から\(\beta(v)\)にパスがあることが容易に観察できる．これにより，遷移可能であるための以下の自明な必要条件(PR)が得られる\cite{fujii_et_al:LIPIcs.ISAAC.2022.4}．
+\begin{description}
+    \item[(PR)]  任意の頂点\(v \in V(G)\)に対し，\(\alpha(v) \leq \beta(v)\)が成り立つ．
+\end{description}
+``PR''は``Pointwise Reachability''の略である．以下では，\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンス\((G,\alpha, \beta)\)は常に(PR)条件を満たすと仮定する．
+
+(PR)条件に加えて別の必要条件を導出する．\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンス\((G, \alpha, \beta)\)に対し，有向グラフ\(\GAlphaBeta\)を以下のように定義する\cite{fujii_et_al:LIPIcs.ISAAC.2022.4}．\(G\)を無向グラフ，\(\alpha,\beta\)を\(G\)の\(k\)彩色とし，(PR)条件を満たすとする．まず有向グラフ\(\GOneAlphaBeta\)を
+\begin{align*}
+    V(\GOneAlphaBeta) & \coloneqq V(G),                                                                        \\
+    A(\GOneAlphaBeta) & \coloneqq \{(v,w) \mid \{v,w\} \in E(G) \text{かつ} \alpha(w) \in [\alpha(v),\beta(v)]\}
+\end{align*}
+と定義する．また有向グラフ\(\GTwoAlphaBeta\)を
+\begin{align*}
+    V(\GTwoAlphaBeta) & \coloneqq V(G),                                                                       \\
+    A(\GTwoAlphaBeta) & \coloneqq \{(v,w) \mid \{v,w\} \in E(G) \text{かつ} \beta(v) \in [\alpha(w),\beta(w)]\}
+\end{align*}
+と定義する．そして有向グラフ\(\GAlphaBeta\)を\(\GOneAlphaBeta\)と\(\GTwoAlphaBeta\)の和として定義する．すなわち，
+\begin{align*}
+    V(\GAlphaBeta) & \coloneqq V(G),                                    \\
+    A(\GAlphaBeta) & \coloneqq A(\GOneAlphaBeta) \cup A(\GTwoAlphaBeta)
+\end{align*}
+である．このとき，次の(NTC)条件が\(\alpha\)から\(\beta\)へ遷移可能であるための必要条件であることが言える．
+\begin{description}
+    \item[(NTC)] \(\GAlphaBeta\)が長さ2のサイクルを含まない．
+\end{description}
+ここで，(NTC)は``No Length-two Cycle''を意味する．
+\begin{lem}\label{lem:NTC}
+    \((G, \alpha, \beta)\)を\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンスとする．\((\alpha,\beta)\)-遷移系列が存在するならば，(NTC)条件が成り立つ．
+\end{lem}
+
+\cref{lem:NTC}の証明に以下の補題を用いる．
+\begin{lem}\label{lem:kind_of_reverse_edge}
+    \((G, \alpha, \beta)\)を\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンスとする．また\(v,w \in V(G)\)とする．このとき，\((v,w) \in A(\GOneAlphaBeta)\)ならば\((w,v) \notin A(\GOneAlphaBeta)\)，\((v,w) \in A(\GTwoAlphaBeta)\)ならば\((w,v) \notin A(\GTwoAlphaBeta)\)が成り立つ．
+\end{lem}
+\begin{proof}
+    任意の頂点に対し，\(\{(v,w),(w,v)\} \nsubseteq A(\GOneAlphaBeta)\)かつ\(\{(v,w),(w,v)\} \nsubseteq A(\GTwoAlphaBeta)\)を示せば十分である．前者のみを示す（後者は同様にして示せる）．
+    \((v,w), (w,v) \in A(\GOneAlphaBeta)\)を仮定する．このとき，\(\GOneAlphaBeta\)の定義より，\(\{v, w\} \in E(G)\)であり，さらに\((v,w) \in A(\GOneAlphaBeta)\)から\(\alpha(w) \in [\alpha(v),\beta(w)]\)，\((w,v) \in A(\GOneAlphaBeta)\)から\(\alpha(v) \in [\alpha(w),\beta(w)]\)を得る．よって\(\alpha(v) \leq \alpha(w)\)かつ\(\alpha(w) \leq \alpha(v)\)が成り立つ．\(\Rarrow\)はDAGであるから\(\alpha(v) = \alpha(w)\)となるが，これは\(\alpha\)が\(k\)彩色であることに矛盾する．よって，\(\{(v,w),(w,v)\} \nsubseteq A(\GOneAlphaBeta)\)となる．
+\end{proof}
+
+\cref{lem:kind_of_reverse_edge}を用いて，\cref{lem:NTC}は以下のように示せる．
+\begin{proof}[\cref{lem:NTC}の証明]
+    背理法によって証明する．\((\alpha = \gamma_0,\dots,\gamma_n = \beta)\)を\((\alpha,\beta)\)-遷移系列とする．ある\(v,w \in V(G)\)において，\(\GAlphaBeta\)の長さ2の有向サイクル\((v,w,v)\)が存在すると仮定する．すなわち，\((v,w),(w,v) \in A(\GAlphaBeta)\)である．\cref{lem:kind_of_reverse_edge}より\(\{(v,w),(w,v)\} \nsubseteq A(\GOneAlphaBeta)\)かつ\(\{(v,w),(w,v)\} \nsubseteq A(\GTwoAlphaBeta)\)となるため，一般性を失わず\((v,w) \in A(\GOneAlphaBeta), (w,v) \in A(\GTwoAlphaBeta)\)と仮定できる．
+    このとき，\(\alpha(w) \in [\alpha(v),\beta(v)],\beta(w) \in [\alpha(v),\beta(v)]\)が成り立つ．これは\(\Rarrow\)において\(\alpha(v)\)から\(\beta(v)\)へのパスの内部に\(\alpha(w)\)から\(\beta(w)\)へのパスが含まれていることを意味し，\([\alpha(w),\beta(w)] \subseteq [\alpha(v),\beta(v)]\)である．
+
+    \([\alpha(w),\beta(w)] \subseteq [\alpha(v),\beta(v)]\)のとき，任意の\(i \in \{0,\dots,n\}\)に対し\(\gamma_i(v) \leq \gamma_i(w)\)が成り立つことを\(i\)に関する帰納法で示す．\(i = 0\)のとき，\(\gamma_0(v) = \alpha(v) \leq \alpha(w) = \gamma_0(w)\)である．
+    また\(i \leq n - 1\)かつ\(\gamma_i(v) \leq \gamma_i(w)\)を仮定する．\(\gamma_{i+1}(v) \in [\alpha(v),\beta(v)],\gamma_i(w) \in [\alpha(w),\beta(w)] \subseteq [\alpha(v),\beta(v)]\)であるから，\(\gamma_{i+1}(v) \leq \gamma_i(w)\)または\(\gamma_i(w) \leq \gamma_{i+1}(v)\)である．\(\gamma_i(w) \leq \gamma_{i+1}(v)\)とすると，\(\Rarrow\)における\(\gamma_{i}(v)\)から\(\gamma_{i+1}(v)\)へのパスが\((\gamma_i(v),\dots,\gamma_i(w),\dots,\gamma_{i+1}(v))\)と\((\gamma_{i}(v),\gamma_{i+1}(v))\)の2通り存在し，これは\(\Rarrow\)がマルチツリーであることに矛盾する．よって\(\gamma_{i+1}(v) \leq \gamma_i(w)\)である．\(\gamma_i(w) \leq \gamma_{i+1}(w)\)であるから\(\gamma_{i+1}(v) \leq \gamma_{i+1}(w)\)が成り立つ．
+
+    以上より\(\beta(v) = \gamma_n(v) \leq \gamma_n(w) = \beta(w)\)が成り立つ．一方\(\beta(w) \in [\alpha(v),\beta(v)]\)より\(\beta(w) \leq \beta(v)\)である．\(\Rarrow\)はDAGより\(\beta(v) = \beta(w)\)となるが，これは\(\beta\)が\(G\)の彩色であることに矛盾する．したがって\(\GAlphaBeta\)に長さ2の有向サイクルは存在しない．
+\end{proof}
+
+\begin{figure}[tb]
+    \begin{center}
+        \includegraphics[width=0.9\linewidth]{images/Gab-DAG-OK.pdf}
+        \caption{\(\GAlphaBeta\)に有向サイクルが存在するが\((\alpha,\beta)\)-遷移系列が存在する例．色が変わった頂点は色を濃くしている．}
+        \label{fig:Gab_DAG_exist_sequence}
+    \end{center}
+\end{figure}
+
+次に遷移可能性の十分条件(DAG)を導入する．
+\begin{description}
+    \item[(DAG)] \(\GAlphaBeta\)が有向サイクルを含まない．
+\end{description}
+\begin{lem}[{\cite[Lemma 13]{fujii_et_al:LIPIcs.ISAAC.2022.4}}]\label{lem:DAG}
+    \((G, \alpha, \beta)\)を\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンスとする．(DAG)条件が満たすならば，\((\alpha,\beta)\)-遷移系列が存在する．
+\end{lem}
+\begin{proof}
+    \(v \in v(G)\)に対する有向パス\([\alpha(v), \beta(v)]\)の長さの総和
+    \begin{equation*}
+        \sum_{v \in V(G)} (|[\alpha(v), \beta(v)]| - 1)
+    \end{equation*}
+    に関する帰納法によって示す．\(\alpha \neq \beta\)と仮定する．\(\GAlphaBeta\)において孤に接続するすべての頂点\(v \in V(G)\)に対し，\(\alpha(v) \neq \beta(v)\)が成り立つ．もし\(\alpha(v) = \beta(v)\)だとすると，\(\GAlphaBeta\)に長さ2のサイクルが存在し(DAG)条件に矛盾するからである．(DAG)条件より\(\alpha(w) \neq \beta(w)\)であり\(\GAlphaBeta\)において出次数が0であるような頂点\(w \in V(G)\)が存在する．
+
+    そのような頂点\(w \in V(G)\)を任意にとり，彩色\(\alpha'\)を次のように定める．
+    \begin{equation*}
+        \alpha'(v) =
+        \begin{cases*}
+            \beta(w)  & if \(v = w\), \\
+            \alpha(v) & otherwise.
+        \end{cases*}
+    \end{equation*}
+    \(w\)は\(\GOneAlphaBeta\)において出次数が0であるから，\((\alpha, \alpha')\)-遷移系列が存在する．\((G, \alpha', \beta)\)においても(DAG)条件が成り立つことを示せば十分である．定義より，\(A(\overrightarrow{G}_{\alpha',\beta}^2) \subseteq A(\GTwoAlphaBeta)\)が成り立つ．また，\(w\)は\(\GTwoAlphaBeta\)において出次数が0であるから\(A(\overrightarrow{G}_{\alpha',\beta}^1) \subseteq A(\GOneAlphaBeta)\)を得る．したがって，\(A(\overrightarrow{G}_{\alpha',\beta}) \subseteq A(\GAlphaBeta)\)が成り立ち，\((G, \alpha', \beta)\)においても(DAG)条件が成り立つ．
+\end{proof}
+
+一般に\cref{lem:DAG}の逆は成り立たない．\cref{fig:Gab_DAG_exist_sequence}は反例の一つであり，\(\GAlphaBeta\)に有向サイクルが存在するが\((\alpha,\beta)\)-遷移系列が存在する．
+
+\subsection{パス関係グラフ}\label{subsec:PR_def}
+\cref{subsec:necessary_and_sufficient_condition}では\(\Rarrow\)遷移制約下の彩色遷移問題\((G, \alpha, \beta)\)を考える際に有用な\(\GAlphaBeta\)を導入した．しかし，\(\GAlphaBeta\)の構造は入力グラフ\(G\)の構造に依存するため，任意のインスタンスに対して\(\GAlphaBeta\)を統一的に考察することは難しい．そこで本章では任意のインスタンスに対して\(\GAlphaBeta\)を考察する際に重要となる\textbf{パス関係グラフ}を導入する．
+
+\(\Rarrow\)に対するパス関係グラフ\(\PRarrow\)を以下のように定義する．
+\begin{align*}
+    V\left(\mathscr{P}_{\vec{R}}\right) & :=\{[c, d] \mid c, d \in V(\vec{R}), c \leq d\},                                    \\
+    A\left(\mathscr{P}_{\vec{R}}\right) & :=\{([a, b],[c, d]) \mid  c \in[a, b]\} \cup \{([a, b],[c, d]) \mid  b \in[c, d]\}.
+\end{align*}
+パス関係グラフの例を\cref{fig:PRarrow}に示す．パス関係グラフの頂点は\(\Rarrow\)上の有向パスである．また，パス関係グラフでは\(\GAlphaBeta\)と同様のルールで孤を定義している．\(\PRarrow\)の定義より，\(\Rarrow\)遷移制約下の彩色遷移問題の任意のインスタンス\((G, \alpha, \beta)\)に対して，\(\GAlphaBeta\)に有向パス\((v_0, v_1, \dots, v_k)\)が存在するならば\(\PRarrow\)に有向歩道\(([\alpha(v_0),\beta(v_0)], [\alpha(v_1),\beta(v_1)], \dots, [\alpha(v_k),\beta(v_k)])\)が存在することがわかる．
+
+以下ではパス関係グラフの頂点\(p \in V(\PRarrow)\)の\(\Rarrow\)における始点を\(s(p)\)，終点を\(t(p)\)と表すことにする．すなわち\(p = [a, b]\)のとき，\(s(p) = a\)，\(t(p) = b\)である．
+また，\(p \in V(\PRarrow)\)に対して\(c \in V(\Rarrow)\)を\(p\)における\(s(p)\)の次の頂点，すなわち\((s(p), c) \in A(\Rarrow)\)かつ\(c \in p = [s(p), t(p)]\)を満たすものとするとき，\(p^+ \coloneqq [c, t(p)]\)と定義する．
+
+\begin{figure}[tb]
+    \begin{center}
+        \includegraphics[width=0.7\linewidth]{images/Prarrow.pdf}
+        \caption{パス関係グラフ．同一の始点，終点を持つパス間の孤は省略している．}
+        \label{fig:PRarrow}
+    \end{center}
+\end{figure}
+
+後ほどの証明で利用する補題を導入する．
+\begin{lem} \label{lem:change-of-path-relation1}
+    \(p,q \in V(\PRarrow)\)とし，\(s(p) \neq s(q)\)を満たすとする．このとき，\((p,q) \in A(\PRarrow)\)であることと\((p^+,q) \in A(\PRarrow)\)であることは同値である．
+\end{lem}
+\begin{proof}
+    \(s(q) \in p\)であって\((p,q) \in A(\PRarrow)\)のときを考える．このとき，\(s(p) \neq s(q)\)より\(s(q) \in p^+\)が成り立つ．したがって，\((p^+,q) \in A(\PRarrow)\)である．\(s(q) \in p^+\)であって\((p^+,q) \in A(\PRarrow)\)が成り立つとき，\((p,q) \in A(\PRarrow)\)が成り立つことは明らかである．また，\(t(p)=t(p^+)\)より，\(t(p)\in q\)であって\((p,q) \in A(\PRarrow)\)であることと，\(t(p^+) \in q\)であって\((p,q) \in A(\PRarrow)\)であることは同値である．
+\end{proof}
+
+\begin{lem} \label{lem:change-of-path-relation2}
+    \(p,q \in V(\PRarrow)\)とし，\((p,q) \in A(\PRarrow)\)と\(s(p) \neq s(q)\)を満たすとする．このとき，\((p,q^+) \in A(\PRarrow)\)であるための必要十分条件は\(s(q^+) \leq t(p)\)である．
+\end{lem}
+\begin{proof}
+    \((p,q^+) \in A(\PRarrow)\)のとき，\(s(q^+) \in p\)または\(t(p) \in q^+\)であるから\(s(q^+) \leq t(p)\)が成り立つ．\(s(q^+) \leq t(p)\)のときを考える．いま\((p,q) \in A(\PRarrow)\)であるから，\(s(q) \in p\)または\(t(p) \in q\)である．前者の場合，\(s(p) \leq s(q) \leq s(q^+) \leq t(p)\)が成り立つ．したがって，\(s(q^+) \in p\)より\((p,q^+) \in A(\PRarrow)\)である．後者の場合，\(s(q^+) \leq t(p) \leq t(q)\)より\(t(p) \in q^+\)となり，\((p,q^+) \in A(\PRarrow)\)である．
+\end{proof}
+
+\sectionforthm{貪欲法で判定可能な遷移制約}\label{sec:greedy}
+本章では\(\Rarrow\)遷移制約下の彩色遷移問題に対する貪欲法を導入する．また，\cref{subsec:CP,subsec:CV,subsec:NCE}では彩色遷移問題が貪欲法で判定可能となる遷移制約に関する条件を導入する．
+
+\cref{subsec:necessary_and_sufficient_condition}で(NTC)条件は遷移可能であるための必要条件であることを示した（\cref{lem:NTC}）．\(\alpha\)から\(\beta\)への遷移過程において，ある頂点の色を変更し彩色\(\gamma\)に遷移させた際に(NTC)条件を満たさないとすると，その時点で\(\alpha\)から\(\gamma\)を通り，\(\beta\)に至るような遷移系列は存在しないことがわかる．したがって，\((\alpha,\beta)\)-遷移系列を発見するための一つの方針として，(NTC)条件を破らないように，すなわち補助グラフに長さ2のサイクルが現れないように変更できる頂点の色を変更していくということが考えられる．この方針に基づいて，本論文でマルチツリー遷移制約下の彩色遷移問題に対する\textbf{貪欲法}を導入する．
+
+貪欲法は次のようなステップで構成される．まず，与えられたインスタンス\((G,\alpha,\beta)\)に対して\cref{subsec:necessary_and_sufficient_condition}で導入した遷移可能であるための必要条件，十分条件によって判定する．このステップで判定できない場合は次のステップへと進む．次のステップでは，(NTC)条件を破らないように変更できる頂点を選び，その色を変更する．この際，補助グラフにおいて最下流の強連結成分からこの頂点を選ぶ．補助グラフの性質上，下流の頂点よりも先に上流の頂点の色を変更すると上流と下流の強連結成分間に長さ2のサイクルが生じてしまうことがあるからである．直感的には，補助グラフは上流の頂点よりも下流の頂点の色を先に変更する方が良いことを表しているからと解釈することができる．もし(NTC)条件を破らないような頂点が存在しなければ，貪欲法は``No''，すなわち遷移不可能と判定する．貪欲法の詳細を\cref{alg:greedy}に示す．
+
+貪欲法は多項式時間アルゴリズムである．(PR)を満たすインスタンス\((G, \alpha, \beta)\)に対して貪欲法を適用すると，最悪の場合Step 5が
+\begin{equation*}
+    \sum_{v \in V(G)} (|[\alpha(v), \beta(v)]| - 1)
+\end{equation*}
+の回数だけ繰り返されるが，\(\Rarrow\)のサイズを定数とみなすとき，この回数は\(G\)のサイズに対して線形である．
+
+貪欲法は，任意の\(\Rarrow\)における\(\Rarrow\)遷移制約下の彩色遷移問題に対して正しく動作する，というわけではない．一般の遷移制約\(\Rarrow\)において，\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンス\((G,\alpha,\beta)\)がNoインスタンス（\((\alpha,\beta)\)-遷移系列が存在しない）であれば貪欲法は常に``No''を出力する．一方，\((G,\alpha,\beta)\)がYesインスタンス（\((\alpha,\beta)\)-遷移系列が存在する）であるときに貪欲法が``No''と出力することもありうる．
+ここで，固定された\(\Rarrow\)において，\(\Rarrow\)遷移制約下の彩色遷移問題の任意のYesインスタンス\((G,\alpha,\beta)\)に対し貪欲法が常に``Yes''と出力するならば，この\(\Rarrow\)に対する\(\Rarrow\)遷移制約下の問題は貪欲法により多項式時間で判定できることがわかる．
+このような遷移制約\(\Rarrow\)のことを\textbf{貪欲法で判定可能な遷移制約}とよぶことにする．
+以上の議論をまとめると，以下の定理を得る．
+\begin{thm}
+    遷移制約\(\Rarrow\)が貪欲法で判定可能であるとき，\(\Rarrow\)遷移制約下の彩色遷移問題は多項式時間で解ける．
+\end{thm}
+
+\cref{subsec:CP,subsec:CV,subsec:NCE}ではそれぞれ，貪欲法で判定可能であるための\(\Rarrow\)の十分条件(CP)，(CV)，(NCE)を導入する．\(\Rarrow\)がこれらの十分条件を満たすかは有限時間で判定可能である．
+
+\begin{algorithm}[tbp]
+    \caption{マルチツリー遷移制約下の彩色遷移問題に対する貪欲法}
+    \label{alg:greedy}
+    {\bf Given}\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンス\((G, \alpha, \beta)\)
+    \BlankLine
+    {\bf Step 1.} (PR)条件を満たすかをチェックする． 満たさなければ``No''を出力し，アルゴリズムを終了する．\\
+    {\bf Step 2.} \(\GAlphaBeta\)を構築する．\\
+    {\bf Step 3.} (NTC)条件，(DAG)条件を満たすかをチェックする．前者を満たさないならば``No''，後者を満たすならば``Yes''を出力しアルゴリズムを終了する．\\
+    {\bf Step 4.} \(\GAlphaBeta\)を強連結成分分解する．\\
+    {\bf Step 5.} \(\GAlphaBeta\)の最下流の強連結成分を\(S\)とする．彩色\(\alpha\)から頂点\(v\)の色を1手遷移させたものを\(\alpha_v\)とする．
+    \((G,\alpha_v,\beta)\)に対して(NTC)条件が成り立つ，すなわち
+    \(\overrightarrow{G}_{\alpha_v,\beta}\)に長さ2のサイクルが生じないような頂点\(v \in S\)を任意に選ぶ．もしそのような頂点\(v\)が存在しなければ，``No''を出力しアルゴリズムを終了する．\\
+    {\bf Step 6.} \(\alpha \gets \alpha_v\)としてStep 2以降を実行する．
+\end{algorithm}
+
+\subsection{(Cycle Pernamence)条件}\label{subsec:CP}
+遷移制約が貪欲法で判定可能か否かを考える際に，任意のインスタンス\(I = (G, \alpha, \beta)\)に対して\(\GAlphaBeta\)の各強連結成分が貪欲法の過程でどのように推移していくかに着目することが重要である．遷移制約が貪欲法で判定可能となるためには，任意のYesインスタンス\(I\)に対し貪欲法が常に``Yes''と出力する必要があるが，一般的に\cref{alg:greedy}のStep 5において色を変更できる頂点のうちどの頂点の色を変えるかによって貪欲法が``Yes''と判定するか``No''と判定するか変わってしまうことがある（\cref{sec:experiments}も参照されたい）．もしStep 5における\(\GAlphaBeta\)の最下流の強連結成分\(S\)のどの頂点の色を変更したとしても変更後の補助グラフは同じものとなるならば，最終的な補助グラフはどのように遷移させていっても常に同一のものとなり，判定結果もアルゴリズム中の遷移系列に依存しないものとなる．こうした性質を記述するのが次の(Cycle Permanence)条件((CP)条件)である．
+
+\begin{description}
+    \item[(CP)]
+          \(p_0, p_1, p_2 \in V(\PRarrow)\)とし，\(i = 0, 1, \dots, k-1\)に対し\((p_{i+1}, p_i) \notin A(\PRarrow)\)を満たす\(\PRarrow\)の有向歩道\((p_0, p_1, p_2 , \dots, p_k = p_0)\)が存在するとする．このとき次のいずれかが成り立つ．
+          \begin{itemize}
+              \item \((p_2,p_1^+)\in A(\PRarrow)\)．
+              \item \(s(p_1^+) \leq t(p_0)\).
+          \end{itemize}
+\end{description}
+
+\(\Rarrow\)が(CP)を満たすかどうかは，以下のように有限時間で判定できる．まず，\(\Rarrow\)のパス関係グラフ\(\PRarrow\)を構築する．次に，\(\PRarrow\)から長さ2のサイクルに属する弧を全て取り除いたあと，強連結成分分解する．そして，得られた強連結成分ごとに(CP)を満たすかを調べる．具体的には，ある強連結成分\(S\)に属する全てのパス関係グラフの頂点\(p_1 \in V(\PRarrow)\)に対し，その隣接頂点\(p_0 \in V(\PRarrow)\) \(((p_0, p_1) \in A(\PRarrow))\)と\(p_2 \in V(\PRarrow)\) \(((p_1, p_2) \in A(\PRarrow))\)において，\((p_2,p_1^+)\in A(\PRarrow)\)または\(s(p_1^+) \leq t(p_0)\)が成り立つかを調べる．
+\begin{thm}\label{thm:CP}
+    \(\Rarrow\)が(CP)を満たすならば，\(\Rarrow\)は貪欲法で判定可能な遷移制約である．
+\end{thm}
+\cref{thm:CP}の証明はあとで与える．
+
+(CP)条件は，貪欲法のStep 5において頂点\(v\)の色を変更したときに\(v\)を含む\(\GAlphaBeta\)の有向サイクルが\(\overrightarrow{G}_{\alpha_v,\beta}\)でも維持されることを意味している．したがって，\(\Rarrow\)が(CP)条件を満たすとすると，\(\GAlphaBeta\)が有向サイクルを含むならば貪欲法で到達する最終的な彩色\(\gamma\)に対する補助グラフ\(\overrightarrow{G}_{\gamma,\beta}\)にもサイクルが存在し貪欲法は``No''と出力する．このとき，\(\Rarrow\)が貪欲法で判定可能な遷移制約であるためには任意の``Yes''インスタンスが(DAG)条件を満たさなければならない．もしそうでなければ，``Yes''インスタンス\(I=(G,\alpha,\beta)\)であって\(\GAlphaBeta\)が有向サイクルを含み貪欲法が``No''と出力するようなものが存在することになる．実際，\(\Rarrow\)が(CP)条件を満たすとき，任意の``Yes''インスタンスが(DAG)条件を満たすことが示せる．
+
+(CP)条件は次の性質(DAG-check)を満たす\(\Rarrow\)の特徴づけとなっている．
+\begin{description}
+    \item[(DAG-check)] 任意の\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンス\((G, \alpha, \beta)\)において，\((\alpha,\beta)\)-遷移系列が存在するならば\((G, \alpha, \beta)\)は(DAG)条件を満たす．
+\end{description}
+\begin{thm}
+    \(\Rarrow\)が(DAG-check)であるための必要十分条件は(CP)を満たすことである．
+\end{thm}
+\begin{proof}
+    初めに，\(\Rarrow\)が(CP)を満たすならば(DAG-check)であることを示す．\(\Rarrow\)が(CP)を満たすとする．$\mathcal{W}=(\alpha=\gamma_0,\gamma_1,\dots,\gamma_\ell=\beta)$を$(\alpha, \beta)$-遷移系列とする．このとき(DAG)条件が成り立たない，すなわち有向サイクル$\overrightarrow{C} = (v_0, v_1, \dots, v_k = v_0)$が\(\GAlphaBeta\)に存在すると仮定する．\cref{lem:NTC}より，\(\GAlphaBeta\)に長さ2のサイクルは存在しないので，\(k \geq 3\)である．\(v \in V(G)\)を\(\alpha(v) \neq \gamma_1(v)\)を満たす頂点とする．\(v \notin V(\overrightarrow{C})\)ならば，\(\overrightarrow{C}\)は\( \overrightarrow{G}_{\gamma_1,\beta}\)に存在する．
+    \(v \in V(\overrightarrow{C})\)のときを考える．\(v_1 = v\)としても一般性を失わない．\([\gamma_1(v_1),\beta(v_1)] = [\alpha(v_1),\beta(v_1)]^+\)である．(CP)条件より，\((v_2, v_1) \in A(\overrightarrow{G}_{\gamma_1,\beta})\)または\(\gamma_1(v_1) \leq \alpha(v_0)\)が成り立つが，\(\overrightarrow{G}_{\gamma_1,\beta}\)に長さ2のサイクルは存在しないので，\(\gamma_1(v_1) \leq \alpha(v_0)\)である．したがって，\cref{lem:change-of-path-relation1,lem:change-of-path-relation2}により\(\overrightarrow{G}_{\gamma_1,\beta}\)にも\(\overrightarrow{C}\)が存在する．
+    したがって，\(\overrightarrow{G}_{\gamma_1,\beta}\)にも\(\overrightarrow{C}\)が存在することが示せるが，この議論を繰り返すと\(\overrightarrow{G}_{\beta,\beta}\)にも\(\overrightarrow{C}\)が存在することになり矛盾が生じる．
+
+    次に，(DAG-check)であるならば(CP)を満たすことを示す．\(\Rarrow\)が(CP)を満たさないとする，このとき，\(i = 0, 1, \dots, k-1\)に対し\((p_{i+1}, p_i) \notin A(\PRarrow)\)を満たす\(\PRarrow\)の有向歩道\(\mathscr{C} = (p_0, p_1, \dots, p_{k-1}, p_k=p_0)\)であって，ある\(j\)で\((p_{j+1}, p_j^+) \notin A(\PRarrow)\)かつ\(s(p_j^+) \nleq t(p_{j-1})\)が成り立つものが存在する．グラフ\(G\)とその彩色\(\alpha,\beta\)を次のように定義する．
+    \begin{align*}
+         & V(G)=\left\{v_0, v_1, \ldots, v_{k-1}\right\},                                                     \\
+         & E(G)=\left\{\left(v_0, v_1\right),\left(v_1, v_2\right), \ldots,\left(v_{k-1}, v_0\right)\right\}, \\
+         & \alpha\left(v_i\right)=s(p_i),\  \beta\left(v_i\right)=t(p_i).
+    \end{align*}
+    このとき，\(\GAlphaBeta\)は有向サイクルをもつ，すなわち(DAG)条件は成り立たない．一方，\(\alpha\)から\(\beta\)へ遷移可能であることを以下で示す．彩色\(\alpha\)から\(v_j\)の色を変更することで得られる一手先の彩色を\(\alpha'\)とする．\((p_{j+1}, p_j^+) \notin A(\PRarrow)\)より\((v_{j+1},v_j) \notin A(\overrightarrow{G}_{\alpha',\beta})\)である．また，\(s(p_j^+) \nleq t(p_{j-1})\)が成り立つので，\cref{lem:change-of-path-relation2}より\((p_{j-1}, p_j^+) \notin A(\PRarrow)\)となり，\((v_{j-1},v_j) \notin A(\overrightarrow{G}_{\alpha',\beta})\)である．したがって，\(\overrightarrow{G}_{\alpha',\beta}\)は有向パス\((v_j, v_{j+1}, \dots, v_{j-1})\)となる．\(\overrightarrow{G}_{\alpha',\beta}\)がDAGであるから，\cref{lem:DAG}より\((\alpha',\beta)\)-遷移系列が存在する．ゆえに，\(\alpha\)から\(\beta\)へ遷移可能である．
+\end{proof}
+遷移制約\(\Rarrow\)が(DAG-check)であるならば，\((\alpha,\beta)\)-遷移系列が存在することと(DAG)条件を満たすことが同値になる．したがって，\(\Rarrow\)が(CP)を満たすとき，(DAG)条件をチェックすることで遷移可能性を判定することができる．
+
+\begin{proof}[\cref{thm:CP}の証明]
+    \(\Rarrow\)が(CP)を満たすとき，任意のYesインスタンス\(I\)が(DAG)条件を満たし，貪欲法は\(I\)に対し``Yes''を出力する．
+\end{proof}
+
+\cref{sec:intro}でも述べたように，\cite{fujii_et_al:LIPIcs.ISAAC.2022.4}においてFujii~らは次の条件(S)を満たすマルチツリー遷移制約下の彩色遷移問題は多項式時間で判定できることを示した．
+\begin{description}
+    \item[(S)]  \(c_0, c_1, \dots, c_\ell\)を\(\Rarrow\)の有向パスとし，\(i,j \in \{0, 1, \dots, \ell\}\)とする．\(c_i\)の入次数が2以上で\(c_j\)の出次数も2以上であるならば，\(i \leq j, i = \ell, j = 0\)のいずれかが成り立つ．
+\end{description}
+本論文では(S)を満たす遷移制約は(CP)を満たすことを示す．
+\begin{thm}\label{thm:S_is_CP}
+    \(\Rarrow\)が(S)を満たすならば，(CP)を満たす．
+\end{thm}
+
+\begin{figure}[tb]
+    \begin{center}
+        \includegraphics[width=0.7\linewidth]{images/multitree_S.pdf}
+        \caption{(S)を満たすマルチツリー}
+        \label{fig:multitree-S}
+    \end{center}
+\end{figure}
+
+\cref{thm:S_is_CP}を示すために次の\cref{lem:S}を導入する．この補題の証明は(S)に関する補題\cite[Lemma 16]{fujii_et_al:LIPIcs.ISAAC.2022.4}の証明を参考にしている．
+\begin{lem}\label{lem:S}
+    \(\Rarrow\)が(S)を満たすとする．また，\((p_0, p_1, \dots, p_\ell)\)を\((p_{i+1},p_i)\notin A(\PRarrow)\)\\
+    \((i=0,1,\dots,\ell-1)\)を満たす\(\PRarrow\)の有向歩道とする．このとき，\(s(p_0) \leq t(p_\ell)\)が成り立つ．
+\end{lem}
+\begin{proof}
+    \({\Rarrow}'\)を\(\bigcup_{k=0}^\ell p_k\)によって誘導される\(\Rarrow\)の部分グラフとする．\({\Rarrow}'\)は以下の性質を満たすことが示せる．
+    \begin{description}
+        \item[(\(\dagger\))] \(c \in V({\Rarrow}')\)が\({\Rarrow}'\)において入次数が0ならば，\(c\)の\({\Rarrow}'\)における出次数は1以下である．\(c \in V({\Rarrow}')\)が\({\Rarrow}'\)において出次数が0ならば，\(c\)の\({\Rarrow}'\)における入次数は1以下である．
+    \end{description}
+    (\(\dagger\))を証明を次のように行う．まず，(\(\dagger\))を仮定するとこの\cref{lem:S}の主張が成り立つ．この証明は後ほど述べる．そこで，この結果を使い，(\(\dagger\))を次のように証明する．(\(\dagger\))が成り立たないと仮定する．\(\ell'\in\{0,1,\dots, \ell\}\)に対し，\(\Rarrow_{\ell'}\)を\(\bigcup_{k=0}^{\ell'}p_k\)によって誘導される\(\Rarrow\)の部分グラフとする．
+    \(r\in\{0,1,\dots, \ell-1\}\)を\(\Rarrow_r\)が(\(\dagger\))を満たすようなもののうちで最大のものとする．\(\Rarrow_{r+1}\)において\(s(p_{r+1})\)の入次数が0で，出次数が2以上としても一般性を失わない．\(h \in \{0,1,\dots,r\}\)を\(s(p_h) = s(p_{r+1})\)となるようにとる．\((p_{r+1},p_r) \notin A(\PRarrow)\)かつ\(s(p_{r+1})\)の入次数は0であるから，\(s(p_{r+1}) \notin p_r\)である．したがって，\(t(p_r) \in p_{r+1}\)，すなわち\(s(p_{r+1}) \leq t(p_r) \leq t(p_{r+1})\)となる．
+    \((\dagger)\)を満たす\(\Rarrow_r\)に対して\cref{lem:S}を用いると，\(\Rarrow_r\)において\(s(p_h) \leq t(p_r)\)を得る．一方で，\(s(p_h) = s(p_{r+1})\)は\(\Rarrow_r\)における出次数が1以下だが\(\Rarrow_{r+1}\)においては出次数が2以上なので，\(p_{r+1}\)と\(\Rarrow_r\)の共通部分は\(s(p_{r+1})\)のみである．したがって，\(s(p_{r+1}) \neq t(p_r)\)より\([s(p_{r+1}),t(p_r)]\)は\(\Rarrow_r\)に含まれない．いま\(s(p_h) = s(p_{r+1})\)であるから，2つの異なる\((s(p_h),t(p_r))\)有向パスが\(\Rarrow_{r+1}\)に存在することになり，\(\Rarrow\)がマルチツリーであることに矛盾する．
+
+    さて，(\(\dagger\))の仮定の下で\cref{lem:S}の主張が成り立つことを示す．\({\Rarrow}'\)は明らかに(S)を満たし，さらに\((\dagger)\)であることからより強い条件(S')を満たす．
+    \begin{description}
+        \item[(S')] \((c_0,\dots,c_\ell)\)を\(\Rarrow\)の有向パスとし，\(i,j \in \{0,\dots,\ell\}\)とする．\(c_i\)の入次数が2以上かつ\(c_j\)の出次数が2以上ならば，\(i \leq j\)が成り立つ．
+    \end{description}
+    \({\Rarrow}'\)が(S')を満たすことを示すには，\({\Rarrow}'\)の全ての極大な有向パスにおいて(S')が成り立つことを示せば十分である．\({\Rarrow}'\)の有向パス\((c_0,c_1,\dots,c_\ell)\)は\(c_0\)の入次数が0でかつ\(c_\ell\)の出次数が0であるとき，またそのときに限り極大である．したがって，\((\dagger)\)より\(c_0\)の出次数は1以下であり，\(c_\ell\)の入次数は1以下である．それゆえ，(S)の3つの条件\(i \leq j, i = \ell, j = 0\)のうち\(i \leq j\)のみが成り立つ．
+
+    \({\Rarrow}'\)において\(c \leq d\)であるならば，\(\Rarrow\)においても\(c \leq d\)であるから，\({\Rarrow}'\)において\(s(p_0) \leq t(p_\ell)\)を示せば十分である．したがって，これ以降は``入次数''，\\
+    ``出次数''，関係\(\leq\)は\({\Rarrow}'\)におけるものとする．
+
+    主となる補題を示す前に，次の主張を示す．
+    \begin{clm*}
+        \(s(p_0) \leq c\)を満たすような全ての\(c \in V({\Rarrow}')\)の入次数が1以下であるならば\(s(p_0) \leq s(p_\ell)\)が成り立つ．
+    \end{clm*}
+    \begin{proof}[主張の証明]
+        まず，\(s(p_0) \leq c\)を満たすような全ての\(c \in V({\Rarrow}')\)の入次数が1以下であるならば，
+        \begin{description}
+            \item[(\(\ast\))] \(s(p_0) \leq c \leq e\)かつ\(d \leq e\)を満たすような\(c,d,e \in V({\Rarrow}')\)に対し\(c \leq d\)または\(d \leq c\)のいずれかが成り立つ
+        \end{description}
+        ことを示す．
+        \(s(p_0) \leq e\)とすると，\(d \leq e\)を満たす任意の\(d \in V({\Rarrow}')\)に対し，\([s(p_0),e] \subseteq [d, e]\)または\([d, e] \subseteq [s(p_0),e]\)が成り立ち，\(d \leq s(p_0)\)または\(s(p_0) \leq d\)が成り立つ．前者の場合は\(d \leq c\)が成り立ち，後者の場合は\(c,d \in [s(p_0),e]\)であるから\(c \leq d, d \leq c\)のいずれかが成り立つ．
+
+        \(k \in \{0,1,\dots,\ell\}\)に対し\(s(p_0) \leq s(p_k)\)であることを\(k\)に関する帰納法で示す．ある\(k\)において\(a_0 \leq a_k\)であるとする．いま，\((p_k, p_{k+1}) \in A(\PRarrow)\)である．\(s(p_{k+1}) \in p_k\)ならば\(s(p_0) \leq s(p_k) \leq s(p_{k+1})\)である．\(t(p_k) \in p_{k+1}\)であるとする．\((p_{k+1}, p_k) \notin A(\PRarrow)\)より\(p_k \nsubseteq p_{k+1}\)であるから，\(s(p_{k+1}) \nleq s(p_k)\)である．\(s(p_0) \leq s(p_k) \leq t(p_k)\)かつ\(s(p_{k+1}) \leq t(p_k)\)であるので，(\(\ast\))より\(s(p_k) \leq s(p_{k+1})\)が成り立つ．
+    \end{proof}
+
+    さて，(S')を仮定した上で\cref{lem:S}を示す．
+    任意の\(k \in \{0,1,\dots,\ell\}\)に対し\(s(p_0) \leq t(p_k)\)であることを\(k\)に関する帰納法で示す．ある\(k\)において\(s(p_0) \leq t(p_k)\)であるとする．いま，\((p_k, p_{k+1}) \in A(\PRarrow)\)である．
+    \(t(p_k) \in p_{k+1}\)であるとすると，\(s(p_0) \leq t(p_k) \leq t(p_{k+1})\)である．
+    \(s(p_{k+1}) \in p_k\)であるとする．\(p_k = (s(p_k) = c_0, c_1, \dots, c_p = t(p_k))\)と書くことにする．\(i, j\)を次のように定義する．
+    \begin{align*}
+        i & = \min\{q \in \{0,1,\dots,p\}\mid s(p_0) \leq c_q\},     \\
+        j & = \max\{q \in \{0,1,\dots,p\}\mid c_q \leq t(p_{k+1})\}.
+    \end{align*}
+    \(s(p_0) \leq t(p_k) = c_p\)であるから\(i\)はwell-definedである．\(c_0 = s(p_k) \leq s(p_{k+1}) \leq t(p_{k+1})\)であるから\(j\)はwell-definedである．もし\(i \leq j\)ならば，\(s(p_0) \leq c_i \leq c_j \leq t(p_{k+1})\)が成り立つ．
+
+    \(i \leq j\)であることを示して，証明を完了する．\(i > j\)だと仮定する．まず，\(c_j\)の出次数は2以上である．もし\(c_j\)の出次数が1以下であるとすると，\(j < i \leq p\)なので\(t(p_{k+1}) = c_j \in p_k\)となり\(p_{k+1} \subseteq p_k\)が成り立つが，これは\((p_{k+1}, p_k) \notin A(\PRarrow)\)であることに矛盾する．
+    したがって，\(c_j\)の出次数は2以上であり，(S')より\(c_i\)の入次数は1以下である．また，\(0 \leq j < i\)であるから\(s(p_o) = c_i\)である．(S')よりClaimの前提を満たすので，\(s(p_0) \leq s(p_{k+1}) \leq t(p_{k+1})\)を得る．しかし，これは\(t(p_{k+1}) = c_j < c_i = s(p_0)\)であることに矛盾する．
+\end{proof}
+\cref{lem:S}を用いて\cref{thm:S_is_CP}を証明する．
+\begin{proof}[\cref{thm:S_is_CP}の証明]
+    \(p_0, p_1, p_2 \in V(\PRarrow)\)とし，\(i = 0, 1, \dots, k-1\)に対し\((p_{i+1}, p_i) \notin A(\PRarrow)\)を満たす\(\PRarrow\)の有向歩道\((p_0, p_1, p_2 , \dots, p_k = p_0)\)が存在するとする．\cref{lem:change-of-path-relation1}より，\((p_1^+,p_2) \in A(\PRarrow)\)である．したがって，\(\PRarrow\)の有向歩道\((p_1^+, p_2 , \dots, p_k = p_0)\)が存在する．ゆえに\cref{lem:S}より\(s(p_1^+) \leq t(p_0)\)が成り立つ．
+\end{proof}
+
+一般に\cref{thm:S_is_CP}の逆は成り立たない．\cref{fig:cp-not-s}は(CP)を満たすが(S)を満たさない例の一つである．
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/CP_not_S.pdf}
+    \caption{(CP)を満たすが(S)を満たさない多向木}
+    \label{fig:cp-not-s}
+\end{figure}
+
+\subsection{(Cycle Vanishment)条件}\label{subsec:CV}
+任意の(NTC)を満たすインスタンス\(I\)に対し，貪欲法のStep 5で\(\overrightarrow{G}_{\alpha_v,\beta}\)に長さ2のサイクルが生じないような頂点\(v\)が必ず存在するとすると，貪欲法のどの時点においても必ず1手遷移させることができる．したがって，\(\GAlphaBeta\)に長さ2のサイクルがなければ\((\alpha,\beta)\)-遷移系列を構成することができる．こうした性質を記述するのが次の(Cycle Vanishment)条件((CV)条件)である．(CV)条件は，任意の(NTC)を満たすインスタンス\(I\)における\(\GAlphaBeta\)の有向サイクル中に，長さ2のサイクルが新たに生じないように色を変更できる頂点が存在することを意味している．
+\begin{description}
+    \item[(CV)]
+          \(\mathscr{C} = (p_0, p_1, \dots, p_{l-1}, p_k=p_0)\)を\((p_{i+1}, p_i) \notin A(\PRarrow)\)~\((i = 0, 1, \dots, k-1)\)を満たす\(\PRarrow\)の有向サイクルとする．このとき，\((p_{j+1}, p_j^+) \notin A(\PRarrow)\)を満たすような\(j \in \{0, 1, \dots, k-1\}\)が存在する．
+\end{description}
+明らかに\(\Rarrow\)が(CV)を満たすかどうかは有限時間で判定できる．
+\begin{thm}\label{thm:CV}
+    \(\Rarrow\)が(CV)を満たすならば，\(\Rarrow\)は貪欲法で判定可能な遷移制約である．
+\end{thm}
+
+\(\Rarrow\)が(CV)条件を満たすとき，\(\GAlphaBeta\)に長さ2のサイクルがなければ\((\alpha,\beta)\)-遷移系列が存在する．(CV)条件は次の性質(NTC-check)を満たす\(\Rarrow\)の特徴づけとなっている．
+\begin{description}
+    \item[(NTC-check)] 任意の\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンス\((G, \alpha, \beta)\)において，(NTC)を満たすならば\((\alpha,\beta)\)-遷移系列が存在する．
+\end{description}
+\begin{thm}\label{thm:NTC-check}
+    \(\Rarrow\)が(NTC-check)であるための必要十分条件は(CV)を満たすことである．
+\end{thm}
+\begin{proof}
+    \((G, \alpha, \beta)\)を\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンスとする．
+
+    まず，\(\Rarrow\)が(CV)を満たすならば(NTC-check)であることを示す．\(\Rarrow\)が(CV)を満たすとする．\(v \in V(G)\)を頂点とし，\([\alpha(v), \beta(v)] = (c_0, c_1, \dots, c_\ell)\)とする．このとき，\(\gamma_v\)を次のように定義する．
+    \begin{equation*}
+        \gamma_v(u)=
+        \begin{cases*}
+            c_1       & if \(u=v\), \\
+            \alpha(u) & otherwise.
+        \end{cases*}
+    \end{equation*}
+    \(\alpha,\beta\)に対して(NTC)が成り立つならば，\(\gamma_v\)が\(G\)の彩色であり\(\gamma_v,\beta\)に対しても(NTC)が成り立つような頂点\(v^* \in V(G)\)が存在することを示せば十分である．
+
+    そのような\(v^*\)が存在しないとする．\(v \in V(G)\)を任意にとる．このとき\(\gamma_v\)が\(G\)の彩色ではないか，\(\overrightarrow{G}_{\gamma_v,\beta}\)に長さ2のサイクルが存在する．いずれの場合も\((v,w) \in A(\GAlphaBeta),([\alpha(w),\beta(w)],[\gamma_v(v),\beta(v)]) \in A(\PRarrow)\)を満たす\(w \in V(G)\)が存在することを以下で示す．
+    \(\gamma_v\)が\(G\)の彩色でないとき，\(\gamma_v(v) = \gamma_v(w)(= \alpha(w)),\{v,w\} \in E(G)\)を満たすような頂点\(w\)が存在する．したがって，\(\alpha(w) \in [\alpha(v), \beta(v)]\)かつ\(\gamma_v(v) \in [\alpha(w),\beta(w)]\)となる．ゆえに\((v,w) \in A(\GAlphaBeta)\)かつ\(([\alpha(w),\beta(w)], [\gamma_v(v),\beta(v)]) \in A(\PRarrow)\)である．
+    また，\(\overrightarrow{G}_{\gamma_v,\beta}\)に長さ2のサイクルが存在するときを考える．\(\GAlphaBeta\)に長さ2のサイクルは存在しないので，これらの長さ2のサイクルは必ず\(v\)を含む．したがって，\((v,w),(w,v) \in A(\overrightarrow{G}_{\gamma_v,\beta})\)となる頂点\(w\)が存在する．\cref{lem:change-of-path-relation1}より，\((v,w) \in A(\GAlphaBeta)\)である．また，\((w,v) \in A(\overrightarrow{G}_{\gamma_v,\beta})\)より\(([\alpha(w),\beta(w)],[\gamma_v(v),\beta(v)]) \in A(\PRarrow)\)を満たす．
+    以上より，任意の頂点\(v\)に対して\((v,w) \in A(\GAlphaBeta)\)，そして\(([\alpha(w),\beta(w)], [\gamma_v(v),\beta(v)]) \in A(\PRarrow)\)を満たす\(w \in V(G)\)が存在することが示された．
+
+    したがって，このとき\(\GAlphaBeta\)に長さ2のサイクルを含まない有向サイクル\\
+    \((v_0, v_1, \dots, v_k=v_0)\)が存在し，\(([\alpha(v_{i+1}),\beta(v_{i+1})],[\gamma_v(v_i),\beta(v_i)]) \in A(\PRarrow)(i \in \{0,1,\dots,k-1\})\)を満たす．さらに\(p_i = [\alpha(v_i), \beta(v_i)]\)とすると，\((p_{i+1}, p_i) \notin A(\PRarrow)\)を満たす\(\PRarrow\)の有向歩道\((p_0,p_1,\dots,p_k=p_0)\)において，\((p_{i+1}, p_i^+) \in A(\PRarrow)\)が成り立つ（\(p_i^+ = [\gamma_v(v_i),\beta(v_i)]\)であることに注意する）．これは\(\PRarrow\)が(CV)を満たすことに矛盾する．
+
+    さて，\(\Rarrow\)が(NTC-check)であるならば(CV)を満たすことを示す．対偶を示す．\(\Rarrow\)が(CV)を満たさないとする．このとき，\((p_{i+1}, p_i) \notin A(\PRarrow)\)を満たす\(\PRarrow\)の有向歩道\(\mathscr{C} = (p_0, p_1, \dots, p_k = p_0)\)が存在して，すべての\(i\)に対して\((p_{i+1},p_i^+) \in A(\PRarrow)\)が成り立つ．グラフ\(G\)とその彩色\(\alpha, \beta\)を次のように定める．
+    \begin{align*}
+        V(G)        & = \{v_0,v_1,\dots,v_{k-1}\},                   \\
+        E(G)        & = \{(v_0,v_1),(v_1,v_2),\dots,(v_{k-1},v_0)\}, \\
+        \alpha(v_i) & = s(p_i),\ \beta(v_i) = t(p_i).
+    \end{align*}
+    \((G, \alpha, \beta)\)の下で(PR)と(NTC)は成立する．一方で，\(G\)のどの頂点の色を変更したとしても長さ2のサイクルが生じるので，\((\alpha, \beta)\)-遷移系列が存在しない．したがって，\(\Rarrow\)が(CV)を満たさないとき(NTC-check)が成り立たないことが示された．
+\end{proof}
+遷移制約\(\Rarrow\)が(NTC-check)を満たすならば，\((\alpha,\beta)\)-遷移系列が存在することと(NTC)条件を満たすことが同値となる．したがって，\(\Rarrow\)が(CV)を満たすとき，(NTC)条件をチェックすることで遷移可能性を判定することができる．
+
+\begin{proof}[\cref{thm:CV}の証明]
+    \((G, \alpha, \beta)\)をYesインスタンスとする．\((G, \alpha, \beta)\)の下で(NTC)が成り立つので，\((G, \alpha, \beta)\)に貪欲法を適用するとStep 3で``Yes''を出力するか，Step 5へと進む．\((G, \alpha, \beta)\)はYesインスタンスなので，Step 5において\(\overrightarrow{G}_{\alpha_v,\beta}\)に長さ2のサイクルが生じないような頂点\(v \in S\)は必ず存在する．\(\overrightarrow{G}_{\alpha_v,\beta}\)に長さ2のサイクルが生じないので，\cref{thm:NTC-check}と(NTC-check)より\((\alpha_v,\beta)\)-遷移系列が存在する．
+    新たなYesインスタンス\((G, \alpha_v, \beta)\)に対しても同様の議論を行える．したがって，\((G, \alpha, \beta)\)に貪欲法を適用して到達した任意の彩色\(\gamma\)に対して\((\gamma, \beta)\)-遷移系列が存在するので，貪欲法は必ず``Yes''を出力する．
+\end{proof}
+
+浦川\cite{urakawa2023}は尾付き有向キャタピラと呼ばれる多向木のサブクラスを導入し，\(\Rarrow\)が尾付き有向キャタピラ，または複数の有向キャタピラを適切に接合して得られるマルチツリー，接合尾付き有向キャタピラであるとき，\(\Rarrow\)遷移制約下の彩色遷移問題が多項式時間で解けることを示した．また，尾付き有向キャタピラ，接合尾付き有向キャタピラのどちらも以下の条件(Cycle)を満たすことも示されている．
+\begin{description}
+    \item[(Cycle)] \(\PRarrow\)の任意の有向サイクル\((p_0, p_1, \dots,p_\ell=p_0)\)に対し，ある\(i \in \{0,1,\dots,\ell - 1\}\)が存在して\((p_{i+1},p_i) \in A(\PRarrow)\)を満たす．
+\end{description}
+\(\Rarrow\)が(Cycle)を満たすとき，明らかに(CV)を満たす．したがって，尾付き有向キャタピラ，接合尾付き有向キャタピラは(CV)を満たすことがわかる．
+\begin{thm}
+    尾付き有向キャタピラ，接合尾付き有向キャタピラは(CV)を満たす．
+\end{thm}
+
+\subsection{(No Cycle Emergence)条件}\label{subsec:NCE}
+本節では，遷移制約が貪欲法で判定可能となるための十分条件(No Cycle Emergenece)条件((NCE)条件)を導入する．まず，彩色遷移問題のインスタンス\((G, \alpha, \beta)\)の\(G\)をサイクルに限ったとき，任意のマルチツリー遷移制約下で貪欲法を用いて正しく判定できることを示す．
+\begin{lem}\label{lem:greedy-for-cycle-graph}
+    \((G, \alpha, \beta)\)を\(G\)がサイクルであるような\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンスとする．このとき，\((\alpha,\beta)\)-遷移系列が存在するならば貪欲法は常に``Yes''と判定する．
+\end{lem}
+\cref{lem:greedy-for-cycle-graph}を示すために，次の\cref{lem:cycle-graph-maintain}を用いる．
+\begin{lem}\label{lem:cycle-graph-maintain}
+    \((G, \alpha, \beta)\)を\(G\)がサイクルであるような\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンスとし，\((\alpha,\beta)\)-遷移系列が存在するとする．このとき，\(\alpha\)から1手で遷移可能で\(\overrightarrow{G}_{\delta,\beta}\)に長さ2のサイクルが存在しない任意の\(G\)の彩色\(\delta\)に対して，\((\delta, \beta)\)-遷移系列が存在する．
+\end{lem}
+\begin{proof}
+    \((\alpha,\beta)\)-遷移系列を\((\alpha = \gamma_0, \gamma_1, \dots, \gamma_\ell = \beta)\)とする．また，\(\gamma_{i-1}\)から\(\gamma_i\)への遷移で色を変更した頂点を\(v_i \in V(G)\)，\(\alpha\)から\(\delta\)への遷移で色を変更した頂点を\(w \in V(G)\)とする．\(\delta = \gamma_1\)または\(\overrightarrow{G}_{\delta,\beta}\)がDAGのとき，\((\delta,\beta)\)-遷移系列は存在するので，\(\delta \neq \gamma_1\)かつ\(\overrightarrow{G}_{\delta,\beta}\)が有向サイクルであるときを考える．
+
+    いま，\(\GAlphaBeta, \overrightarrow{G}_{\delta,\beta}\)は長さ2のサイクルを含まない有向サイクルである．また，\(\alpha\)から\(\delta\)へ1手で遷移可能である．\({\gamma_1}'\)を次のように定める．
+    \begin{equation*}
+        {\gamma_1}'(u) \coloneqq
+        \begin{cases*}
+            \delta(w)   & if \(u = w\), \\
+            \gamma_1(u) & otherwise.
+        \end{cases*}
+    \end{equation*}
+    このとき，次の主張が成り立つ．
+    \begin{clm*}
+        \({\gamma_1}'\)は\(G\)の彩色であり，\(\overrightarrow{G}_{{\gamma_1}',\beta}\)に長さ2のサイクルは存在しない．
+    \end{clm*}
+    \begin{proof}
+        (\romannumeral1) \(\{w,v_1\} \notin E(G)\)，(\romannumeral2) \(\{w,v_1\} \notin E(G)\)かつ\((w,v_1)\in A(\overrightarrow{G}_{\delta,\beta})\)，(\romannumeral3) \(\{w,v_1\} \notin E(G)\)かつ\((v_1, w) \in A(\overrightarrow{G}_{\delta,\beta})\)の三つの場合に分けて証明する．ここで，\(G\)はサイクルであり，仮定より\(\overrightarrow{G}_{\delta,\beta}\)も有向サイクルであるであるので，\(\{w,v_1\} \in E(G)\)ならば\((w,v_1)\in A(\overrightarrow{G}_{\delta,\beta})\)もしくは\((v_1, w) \in A(\overrightarrow{G}_{\delta,\beta})\)となることに注意されたい．
+
+        (\romannumeral1) \(\{w,v_1\} \notin E(G)\)のとき． \(\delta,\gamma_1\)が\(G\)の彩色であることから明らかに\({\gamma_1}'\)も\(G\)の彩色である．
+        \(\overrightarrow{G}_{\delta,\beta},\overrightarrow{G}_{\gamma_1,\beta}\)に長さ2のサイクルは存在しないので，もし\(\overrightarrow{G}_{{\gamma_1}',\beta}\)に長さ2のサイクルが存在するとすればそれは\(w,v_1\)間である．\(\overrightarrow{G}_{{\gamma_1}',\beta}\)に長さ2のサイクル\((u_1, u_2, u_1)\)が存在するとする．\(u_1 \neq u_2\)である．もし，\(u_1 \neq w\)とすると，\({\gamma_1}'(u_1) = \gamma_1(u_1)\)かつ\({\gamma_1}'(u_2) = \gamma_1(u_2)\)であるから，\((u_1,u_2), (u_2, u_1) \in A(\overrightarrow{G}_{{\gamma_1}',\beta})\)であることと\((u_1,u_2), (u_2, u_1) \in A(\overrightarrow{G}_{\gamma_1,\beta})\)であることは同値である．したがって，長さ2のサイクル\((u_1, u_2, u_1)\)は\(\overrightarrow{G}_{\gamma_1,\beta}\)にも存在することになる．同様に\(u_2 \neq v_1\)とすると，長さ2のサイクル\((u_1, u_2, u_1)\)は\(\overrightarrow{G}_{\delta,\beta}\)にも存在することになる．いま，\(w\)と\(v_1\)は隣接していないので\(\overrightarrow{G}_{{\gamma_1}',\beta}\)に長さ2のサイクルは存在しない．
+
+        (\romannumeral2) \((w,v_1)\in A(\overrightarrow{G}_{\delta,\beta})\)のとき．
+        \(\delta,\gamma_1\)が\(G\)の彩色であるから，\({\gamma_1}'(w) \neq {\gamma_1}'(v_1)\)ならば\(\delta,\gamma_1\)は\(G\)の彩色である．
+        \(c \coloneqq {\gamma_1}'(w) = {\gamma_1}'(v_1)\)とすると，\((\alpha(v_1) = \delta(v_1),c) \in A(\Rarrow)\)である．\(\delta(v_1) \notin [\delta(w)= c, \beta(w)]\)かつ\((w,v_1)\in A(\overrightarrow{G}_{\delta,\beta})\)より，\(\beta(w) \in [\delta(v_1), \beta(v_1)]\)となる．このときの\(\Rarrow\)の一部を\cref{fig:G-cycle-maintain1}に示す．よって，\([\delta(w) = c, \beta(w)] \subseteq [\delta(v_1), \beta(v_1)]\)となり，\(\overrightarrow{G}_{\delta,\beta}\)が長さ2のサイクルを含まないことに矛盾する．したがって，\({\gamma_1}'(w) \neq {\gamma_1}'(v_1)\)が成り立ち，\(\delta,\gamma_1\)は\(G\)の彩色である．
+        また，\((v_1, w) \notin A(\overrightarrow{G}_{{\gamma_1}',\beta})\)である．なぜなら，\((v_1, w) \in A(\overrightarrow{G}_{{\gamma_1}',\beta})\)と仮定すると，\cref{lem:change-of-path-relation1}より\((v_1,w) \in A(\overrightarrow{G}_{\delta,\beta})\)となり\(\overrightarrow{G}_{\delta,\beta}\)が長さ2のサイクルを含まないことに矛盾するからである．したがって，\(\overrightarrow{G}_{{\gamma_1}',\beta}\)に長さ2のサイクルは存在しない．
+
+        \begin{figure}[tb]
+            \centering
+            \includegraphics[width=0.8\linewidth]{images/G_cycle_maintain1.pdf}
+            \caption{\((w, v_1) \in A(\overrightarrow{G}_{\delta,\beta})\)かつ\(c = {\gamma_1}'(w) = {\gamma_1}'(v_1)\)のときの\(\Rarrow\)}
+            \label{fig:G-cycle-maintain1}
+        \end{figure}
+
+        (\romannumeral3)  \((v_1, w) \in A(\overrightarrow{G}_{\delta,\beta})\)のとき．
+        \({\gamma_1}'(w) = {\gamma_1}'(v_1) = c\)と仮定すると，\((\gamma_1(w), c) \in A(\Rarrow)\)である．\(\gamma_1(w) \notin [\gamma_1(v_1) = c, \beta(v_1)]\)かつ\((v_1, w) \in A(\overrightarrow{G}_{\delta,\beta})\)なので\(\beta(v_1) \in [\gamma_1(w),\beta(w)]\)である．このときの\(\Rarrow\)の一部を\cref{fig:G-cycle-maintain2}に示す．よって，\([\gamma_1(v_1), \beta(v_1)] \subseteq [\gamma_1(w), \beta(w)]\)となり，\(\overrightarrow{G}_{\delta,\beta}\)が長さ2のサイクルを含まないことに矛盾する．したがって，\({\gamma_1}'(w) \neq {\gamma_1}'(v_1)\)が成り立ち，\(\delta,\gamma_1\)は\(G\)の彩色である．
+        また，\((w, v_1) \in A(\overrightarrow{G}_{{\gamma_1}',\beta})\)と仮定すると，\({\gamma_1}'(v_1) \in [{\gamma_1}'(w),\beta(w)]\)または\(\beta(w) \in [{\gamma_1}'(v_1),\beta(v_1)]\)である．
+        \({\gamma_1}'(v_1) \in [{\gamma_1}'(w),\beta(w)]\)のとき，\(\gamma_1(w) = \alpha(w) < {\gamma_1}'(w) \leq {\gamma_1}'(v_1) = \gamma_1(v_1)\)であるから\(\gamma_1(w) \notin [\gamma_1(v_1), \beta(v_1)]\)が成り立つ．よって，\((v_1, w) \in A(\overrightarrow{G}_{\delta,\beta})\)より\(\beta(v_1) \in [\delta(w), \beta(w)]\)となる．このときの\(\Rarrow\)の一部を\cref{fig:G-cycle-maintain3}に示す．したがって，\(\gamma_1(w) \leq \gamma_1(v_1)\)であることをふまえると，\([\gamma_1(v_1),\beta(v_1)] \subseteq [\gamma_1(w), \beta(w)]\)となり\(\overrightarrow{G}_{\gamma_1,\beta}\)に長さ2のサイクルが存在しないことに矛盾する．
+        \(\beta(w) \in [{\gamma_1}'(v_1),\beta(v_1)]\)のとき，\(\beta(w) \in [\delta(v_1),\beta(v_1)]\)であるので\((w,v_1)\in A(\overrightarrow{G}_{\delta,\beta})\)となり\(\overrightarrow{G}_{\delta,\beta}\)が長さ2のサイクルを持たないことに矛盾する．     したがって，\((w, v_1) \notin A(\overrightarrow{G}_{{\gamma_1}',\beta})\)であり，\(\overrightarrow{G}_{{\gamma_1}',\beta}\)は長さ2のサイクルを含まない．
+        \begin{figure}[tb]
+            \centering
+            \includegraphics[width=0.8\linewidth]{images/G_cycle_maintain2.pdf}
+            \caption{\((v_1, w) \in A(\overrightarrow{G}_{\delta,\beta})\)かつ\(c = {\gamma_1}'(w) = {\gamma_1}'(v_1)\)のときの\(\Rarrow\)}
+            \label{fig:G-cycle-maintain2}
+        \end{figure}
+        \begin{figure}
+            \centering
+            \includegraphics[width=\linewidth]{images/G_cycle_maintain3.pdf}
+            \caption{\((v_1,w) \in A(\overrightarrow{G}_{\delta,\beta})\)かつ\({\gamma_1}'(v_1) = \gamma_1(v_1) \in [{\gamma_1}'(w) = \delta(w),\beta(w)]\)のときの\(\Rarrow\)}
+            \label{fig:G-cycle-maintain3}
+        \end{figure}
+    \end{proof}
+
+    \(h\)を\(\gamma_h(w) = \delta(w)\)となるような最初の\(h \geq 2\)とする．\(2 \leq i \leq h\)なる\(i\)に対しても同様に\({\gamma_i}'\)を定義する．
+    \begin{equation*}
+        {\gamma_i}'(u) \coloneqq
+        \begin{cases*}
+            \delta(w)   & if \(u = w\), \\
+            \gamma_i(u) & otherwise.
+        \end{cases*}
+    \end{equation*}
+    主張の証明と同様の議論により\({\gamma_2}'\)は\({\gamma_1}'\)と\(\gamma_2\)から1手で遷移可能な\(G\)の彩色になっており，\(\overrightarrow{G}_{{\gamma_2}',\beta}\)に長さ2のサイクルは存在しないことが示せる．これを繰り返すことで\(\delta\)から\({\gamma_h}' = \gamma_h\)まで遷移可能であることがわかる．したがって，\((\delta,\beta)\)-遷移系列が存在する．
+\end{proof}
+
+\begin{proof}[\cref{lem:greedy-for-cycle-graph}の証明]
+    \((G, \alpha, \beta)\)を\(G\)がサイクルであるような\(\Rarrow\)遷移制約下の彩色遷移問題のインスタンスとし，\((\alpha,\beta)\)-遷移系列が存在するとする．\((G, \alpha, \beta)\)に対して，貪欲法が``No''を出力したと仮定する．貪欲法における彩色の遷移を\((\alpha=\gamma_0, \gamma_1, \dots, \gamma_{k-1})\)とする．いま貪欲法が``No''を出力したので\((\gamma_{k-1},\beta)\)-遷移系列は存在しない．一方，\(i = 0, 1,\dots, k-1\)に対し\(\overrightarrow{G}_{\gamma_i,\beta}\)に長さ2のサイクルは存在しないので，\cref{lem:cycle-graph-maintain}を繰り返し用いると，\((\gamma_{k-1},\beta)\)-遷移系列が存在することになり，矛盾が生じる．
+\end{proof}
+
+さて，\cref{lem:greedy-for-cycle-graph}をもとに，貪欲法で判定可能な遷移制約に関する新たな条件(NCE)を導入する．\(\Rarrow\)遷移制約の下で，インスタンス\(I = (G, \alpha, \beta)\)に対して貪欲法を実行したとき``No''と出力されたとする．Step 2において``No''と出力されたならば，\(I\)はNoインスタンスである．それ以降で``No''と出力された場合でも\(I\)がNoインスタンスであることを示れば，\(\Rarrow\)は貪欲法で判定可能な遷移制約であることがわかる．
+
+``No''と出力されたとき，その時点の彩色\(\gamma\)とすると\((\gamma, \beta)\)-遷移系列は存在しない．さらに\(G\)中のサイクル\(C\)であって，その\(C\)に制限した問題を考えても\((\gamma|_C, \beta|_C)\)-遷移不可能なものが存在することも示せる．いま，\(\overrightarrow{G}_{\gamma, \beta}\)の最下流の強連結成分\(S\)のどの頂点の色を変更しても長さ2のサイクルが生じるので，頂点\(u \in S\)から長さ2のサイクル\((u,v,u)\)が生じるような対の頂点\(v \in S\)を辿ることができ，それによってサイクル\(C\)が得られる．このとき，補助グラフ\(\overrightarrow{C}_{\gamma|_C, \beta|_C}\)は有向サイクルになっており，\(C\)のどの頂点の色を変更しても長さ2のサイクルが生じる．有向サイクル\(\overrightarrow{C}_{\gamma|_C, \beta|_C}\)を\(\overrightarrow{C}\)と書くことにしておく．
+
+もし，\(\GAlphaBeta\)にも有向サイクル\(\overrightarrow{C}\)が存在することが言えれば，\(I\)はNoインスタンスである．インスタンス\((C, \alpha|_C, \beta|_C)\)に対して貪欲法を実行すると，彩色\(\gamma|_C\)に到達し``No''を出力する．\cref{lem:greedy-for-cycle-graph}よりグラフがサイクルのとき，貪欲法で``No''と出力されたならばそれはNoインスタンスである．したがって，インスタンス\((C, \alpha|_C, \beta|_C)\)はNoインスタンスであり，\(I\)もNoインスタンスであることがわかる．
+
+以上の議論より，\(\GAlphaBeta\)にも\(\overrightarrow{C}\)が存在するようなとき，貪欲法で判定できることがわかる．貪欲法の途中で補助グラフに新しいサイクルが現れなければ，\(\overrightarrow{G}_{\gamma,\beta}\)に存在したサイクルは\(\GAlphaBeta\)にも存在することが言える．こうした性質を記述するのが次の(NCE)条件である．
+\begin{description}
+    \item[(NCE)] \(p_0, p_1 \in V(\PRarrow)\)とし，\(i = 0, 1, \dots, k-1\)に対し\((p_{i+1}, p_i) \notin A(\PRarrow)\)を満たす\(\PRarrow\)の有向歩道\((p_0, p_1, \dots, p_k = p_0)\)が存在するとする．このとき\((p_{i+1}', p_i') \notin A(\PRarrow)~(i = 0, 1, \dots, \ell-1)\)を満たす有向歩道\((p_0', p_1' = p_1^+, \dots, p_\ell'=p_0)\)が存在するような任意の\(p_0' \in V(\PRarrow)\)に対して，\((p_0', p_1) \in A(\PRarrow)\)が成り立つ．
+\end{description}
+
+\(\Rarrow\)が(NCE)を満たすかどうかは，(CP)のときと同様にして有限時間で判定できる．まず，\(\Rarrow\)のパス関係グラフ\(\PRarrow\)を構築する．次に，\(\PRarrow\)から長さ2のサイクルに属する弧を全て取り除いたあと，強連結成分分解する．そして，得られた強連結成分ごとに(NCE)を満たすかを調べる．
+\begin{thm}\label{thm:nce}
+    \(\Rarrow\)が(NCE)を満たすならば，\(\Rarrow\)は貪欲法で判定可能な遷移制約である．
+\end{thm}
+\begin{proof}
+    インスタンス\(I = (G, \alpha, \beta)\)に対し貪欲法を適用し，Step 5である頂点\(v\)を選択して彩色\(\alpha_v\)に変更したとする．このとき，次の(\(\ast\))が成り立つ．
+    \begin{description}
+        \item[(\(\ast\))] \(\overrightarrow{G}_{\alpha_v, \beta}\)の任意の有向サイクルは\(\GAlphaBeta\)にも存在する．
+    \end{description}
+    \(\overrightarrow{G}_{\alpha_v, \beta}\)の有向サイクル\((u', v, \dots, u')\)が存在し，\(\GAlphaBeta\)には存在しないと仮定する．\cref{lem:change-of-path-relation1}より\(\GAlphaBeta\)において有向パス\((v, \dots, u')\)が存在する．一方で，有向サイクル\((u', v, \dots, u')\)は\(\GAlphaBeta\)には存在しないので\((u', v) \notin A(\GAlphaBeta)\)である．
+    \(v\)は\(\GAlphaBeta\)において最下流の強連結成分に属するので，ある有向サイクル\((u, v, \dots, u)\)が存在する．ここで，\(w \in V(G)\)に対し\(p(w) = [\alpha(w), \beta(w)]\)と書くことにする．
+    いま\((p(u), p(v), \dots, p(u))\)は長さ2のサイクルを含まないような\(\PRarrow\)の有向歩道である．また，\((p(u'), p(v)^+, \dots, p(u'))\)も長さ2のサイクルを含まない有向歩道である．そして，\((p(u'), p(v)) \notin A(\PRarrow)\)が成り立つ．これは\(\Rarrow\)が(NCE)を満たすことに矛盾する．
+
+    さて，定理の主張を証明する．インスタンス\(I = (G, \alpha, \beta)\)に対し貪欲法を適用したとき，``No''と出力されたならば\((\alpha, \beta)\)-遷移不可能であることを示す．
+    Step 3において``No''と判定されたならば，\((G, \alpha, \beta)\)は(NTC)条件を満たさないので\cref{lem:NTC}より\((\alpha, \beta)\)-遷移系列は存在しない．
+    貪欲法を実行し，ある彩色\(\gamma\)まで遷移した際にStep 5で``No''と判定されたとする．\(\overrightarrow{G}_{\gamma,\beta}\)の最下流の強連結成分\(S\)の頂点\(v_0 \in S\)を任意にとる．\(v_0\)の色を変更して彩色を\(\gamma_{v_0}\)とすると，\(\overrightarrow{G}_{\gamma_{v_0}, \beta}\)に長さ2のサイクルが生じるので，そのサイクルのもう一方の頂点を\(v_1\)とする．\cref{lem:change-of-path-relation1}より\((v_0, v_1) \in A(\overrightarrow{G}_{\gamma, \beta})\)であるから，\(v_1 \in S\)である．
+    \(v_1\)に対しても同様の操作で\(v_2 \in S\)を得ることができる．これを繰り返すことで\(\overrightarrow{G}_{\gamma, \beta}\)の有向歩道\((v_0, v_1, v_2, \dots, v_0)\)を得る．この有向歩道に含まれる有向サイクルを一つ選び，\(\overrightarrow{C}\)とする．(\(\ast\))を繰り返し用いると\(\overrightarrow{C}\)は\(\GAlphaBeta\)にも存在することが示せる．
+
+    \(G\)において有向サイクル\(\overrightarrow{C}\)の無向版のサイクルが存在するのでそれを\(C\)とする．問題インスタンス\(I' = (C, \alpha, \beta)\)を考える．補助グラフ\(\overrightarrow{C}_{\alpha, \beta}\)は\(\overrightarrow{C}\)と同一である．
+    \(I\)に対する貪欲法の実行において\(C\)に属する頂点にだけ着目すると，それは\(I'\)に対する貪欲法の実行の一例となっている．したがって，\(I'\)に対する貪欲法の実行において``No''と判定される場合がある．ゆえに，\cref{lem:greedy-for-cycle-graph}より\(C\)において\((\alpha, \beta)\)-遷移系列は存在しない．
+    よって，\(G\)においても\((\alpha, \beta)\)-遷移系列は存在しない．
+\end{proof}
+
+\(\Rarrow\)が次のような構造のとき，\(\Rarrow\)は(NCE)を満たす．
+\begin{description}
+    \item[(M)] \(c_0, c_1, \dots, c_\ell\)を\(\Rarrow\)の有向パスとし，\(i,j \in \{0, 1, \dots, \ell\}\)とする．\(c_i\)の出次数が2以上で\(c_j\)の入次数も2以上であるならば，\(i < j\)が成り立つ．
+\end{description}
+
+\begin{figure}[tb]
+    \begin{center}
+        \includegraphics[width=0.6\linewidth]{images/multitree_M.pdf}
+        \caption{(M)を満たすマルチツリー}
+        \label{fig:multitree-M}
+    \end{center}
+\end{figure}
+
+\begin{thm}\label{thm:M}
+    \(\Rarrow\)が(M)を満たすならば，\(\Rarrow\)は(NCE)を満たす．
+\end{thm}
+\begin{proof}
+    対偶を示す．\(\Rarrow\)が(NCE)を満たさないと仮定する．このとき，\(p_0', p_1 \in V(\PRarrow)\)であって，\((p_{i+1}', p_i') \notin A(\PRarrow)~(i = 0, 1, \dots, \ell-1)\)を満たす有向歩道\((p_0', p_1' = p_1^+, \dots, p_\ell'=p_0)\)が存在し，\((p_0', p_1) \notin A(\PRarrow)\)が成り立つようなものが存在する．\((p_0', p_1) \notin A(\PRarrow)\)かつ\((p_0', p_1^+) \in A(\PRarrow)\)であるから\(s(p_1) \notin p_0'\)かつ\(s(p_1^+) \in p_0'\)である．また，\(p_1 \nsubseteq p_0'\)である．したがって，\(s(p_0'), s(p_1) \leq s(p_1^+)\)かつ\(s(p_0') \nleq s(p_1), s(p_1) \nleq s(p_0') \)であるので\(s(p_1^+)\)の入次数は2以上である．
+    \(e \in V(\Rarrow)\)を\(\Rarrow\)の有向パス\(p_0'\)中の色であって，\(e \leq t(p_1)\)を満たすもののうち最下流のものとする．このとき\((p_0', p_1) \notin A(\PRarrow)\)であるので\(t(p_0') \nleq t(p_1)\)である．\(p_1^+ \nsubseteq p_0'\)なので\(t(p_1) \nleq t(p_0')\)である．したがって，\(e \leq t(p_0'),t(p_1)\)かつ\(t(p_0') \nleq t(p_1), t(p_1) \nleq t(p_0')\)より\(e\)の出次数は2以上である．
+    \(e\)の出次数は2以上で，\(s(p_1^+)\)の入次数は2以上であるが，\(s(p_1^+) \leq e\)が成り立っている．したがって，\(\Rarrow\)は(M)を満たさない．
+\end{proof}
+
+一般に\cref{thm:M}の逆は成り立たない．(NCE)を満たすが，(M)を満たさない例(\cref{fig:nce-not-m})が存在する．
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/NCE_not_M.pdf}
+    \caption{(NCE)を満たすが(M)を満たさない多向木}
+    \label{fig:nce-not-m}
+\end{figure}
+
+\sectionforthm{遷移制約が多向木の場合の計算機実験} \label{sec:experiments}
+本研究では，12頂点以下の多向木全てに対して\cref{sec:greedy}で導入した条件を満たすかどうかを調べる計算機実験を行った．実験で使用したソースコードはGitHubにて確認できる\cite{FTMR2025}．
+
+実験は次のように行った．まず，ライブラリnauty~\cite{MCKAY201494}を使用して，ラベルなし\(n\)頂点無向木を全て列挙する．得た無向木に対して任意の向き付けを行い，\(n\)頂点の多向木を全て生成する．得られた多向木の中にはグラフ同型なものがいくつか重複して含まれていることに注意されたい．
+次に，列挙した多向木全てに対して条件(CP)，(CV)，(NCE)を満たすかをそれぞれ調べた．実験の結果を\cref{tab:experiment-result}に示す．
+
+\begin{table}[tb]
+    \centering
+    \caption{計算機実験の結果}
+    \begin{tabular}
+        {|p{90pt}||p{60pt}|p{60pt}|p{60pt}|p{60pt}|  }
+        \hline
+        頂点数\(n\) (個数)        & (CP)      & (CV)      & (NCE)     & いずれも満たさない \\
+        \hline
+        \(n=1\)\ \ (1)       & 1         & 1         & 1         & 0         \\
+        \(n=2\)\ \ (2)       & 2         & 2         & 2         & 0         \\
+        \(n=3\)\ \ (4)       & 4         & 4         & 4         & 0         \\
+        \(n=4\)\ \ (16)      & 16        & 16        & 16        & 0         \\
+        \(n=5\)\ \ (48)      & 48        & 48        & 48        & 0         \\
+        \(n=6\)\ \ (192)     & 192       & 192       & 192       & 0         \\
+        \(n=7\)\ \ (704)     & 704       & 704       & 704       & 0         \\
+        \(n=8\)\ \ (2,944)   & 2,944     & 2,942     & 2,944     & 0         \\
+        \(n=9\)\ \ (12,032)  & 12,030    & 11,996    & 12,032    & 0         \\
+        \(n=10\) (54,272)    & 54,242    & 53,814    & 54,270    & 0         \\
+        \hdashline
+        \(n=11\) (240,640)   & 240,220   & 236,632   & 240,577   & 9         \\
+        \(n=12\) (1,128,448) & 1,124,400 & 1,096,138 & 1,127,264 & 238       \\
+        \hline
+    \end{tabular}
+    \label{tab:experiment-result}
+\end{table}
+
+本実験より，以下の定理を得た．
+\begin{thm}
+    10頂点以下の任意の多向木\(\Rarrow\)に対し，\(\Rarrow\)遷移制約下の彩色遷移問題は貪欲法により多項式時間で解ける．
+\end{thm}
+\begin{proof}
+    実験により10頂点以下の任意の多向木\(\Rarrow\)は(CP)，(CV)，(NCE)のいずれかを満たすことがわかった．\cref{thm:CP,thm:CV,thm:nce}より\(\Rarrow\)が(CP)，(CV)，(NCE)を満たすとき，\(\Rarrow\)遷移制約下の彩色遷移問題は貪欲法により多項式時間で判定可能である．
+\end{proof}
+また，7頂点以下の多向木は全て(CP)，(CV)，(NCE)の全てを満たす．これは7頂点以下の多向木に対するパス関係グラフには長さ2のサイクルを含まないような有向サイクルが存在しないため，自明に条件を満たすからである．
+
+実験により(CP)と(NCE)に包含関係がないこともわかった．\cref{fig:cp-not-nce}のように(CP)を満たすが(NCE)を満たさない多向木や，\cref{fig:nce-not-cp}のように(NCE)を満たすが(CP)を満たさない多向木が存在する．また，12頂点以下の多向木では(CP)や(NCE)は満たさないが(CV)を満たすような多向木が存在しないことも実験によって判明した．
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/CP_not_NCE.pdf}
+    \caption{(CP)を満たすが(NCE)を満たさない多向木(\(n = 10\))とそのパス関係グラフの一部．パス関係グラフにおいて長さ2のサイクルは省略している．\([1,8] \in V(\PRarrow)\)と\([2,8] (= [1,8]^+) \in V(\PRarrow)\)に着目すると(NCE)を満たさないことがわかる．}
+    \label{fig:cp-not-nce}
+\end{figure}
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/NCE_not_CP.pdf}
+    \caption{(NCE)を満たすが(CP)を満たさない多向木(\(n = 9\))とそのパス関係グラフの一部．パス関係グラフにおいて長さ2のサイクルは省略している．\([2,4] \in V(\PRarrow)\)と\([3,4](= [2,4]^+) \in V(\PRarrow)\)に着目すると(CP)を満たさないことがわかる．}
+    \label{fig:nce-not-cp}
+\end{figure}
+
+(CP)，(CV)，(NCE)のいずれも満たさない最小の多向木の一つを\cref{fig:not_greedy}に示す．
+\begin{figure}
+    \centering
+    \includegraphics[width=0.65\linewidth]{images/not_tractable.pdf}
+    \caption{(CP)，(CV)，(NCE)のいずれも満たさない多向木(\(n = 11\))}
+    \label{fig:not_greedy}
+\end{figure}
+実際，この多向木遷移制約下の彩色遷移問題において貪欲法は正しく動作しないことがわかる．すなわち，あるYesインスタンス\((G, \alpha, \beta)\)があって，貪欲法が``No''と出力することがある．グラフ\(G\)を次のように定義する．
+\begin{align*}
+    V(G) = & \{v_0, v_1, v_2, v_3, v_4, v_5, v_6, v_7, v_8, v_9, v_{10}, v_{11}\},                             \\
+    E(G) = & \{\{v_0, v_1\}, \{v_1, v_2\}, \dots, \{v_{10}, v_{11}\}, \{v_{11}, v_0\}\} \cup \{\{v_0, v_3\}\}.
+\end{align*}
+また，\(G\)の彩色\(\alpha, \beta\)を\cref{tab:no-greedy-colorings}のように定義する．
+このとき，\(\overrightarrow{G}_{\alpha,\beta}\)は有向サイクル\((v_0, v_1, \dots, v_{11}, v_0)\)となる．したがって，\((G, \alpha, \beta)\)に対し貪欲法を適用するとStep 5まで進む．Step 5において，頂点\(v_9\)の色を変更し彩色を\(\alpha_{v_9}\)としたとすると\(\overrightarrow{G}_{\alpha_{v_9},\beta}\)は有向パス\((v_9, v_{10}, \dots, v_0, \dots, v_8)\)となり，\((G, \alpha_{v_9}, \beta)\)は(DAG)を満たす．したがって，貪欲法は``Yes''を出力し，\((G, \alpha, \beta)\)はYesインスタンスである．
+一方，頂点\(v_0\)の色を変更し彩色を\(\alpha_{v_0}\)としたとすると，\(\overrightarrow{G}_{\alpha_{v_0},\beta}\)には有向サイクル\((v_0,v_1,v_2,v_3,v_0)\)が存在する．この有向サイクルのどの頂点の色を変更しても次の補助グラフに長さ2のサイクルが生じるので，貪欲法は\((G, \alpha_{v_0}, \beta)\)に対して``No''を出力する．したがって，\((G, \alpha, \beta)\)に対して貪欲法は正しく動作しない．
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/no_greedy_graph.pdf}
+    \caption{グラフ\(G\)}
+    \label{fig:no-greedy-graph}
+\end{figure}
+
+\begin{table}[tb]
+    \centering
+    \caption{\(G\)の彩色\(\alpha, \beta\)}
+    \begin{tabular}{|c||c|c|c|c|c|c|c|c|c|c|c|c|c|}
+        \hline
+                      & \(v_0\) & \(v_1\) & \(v_2\) & \(v_3\) & \(v_4\) & \(v_5\) & \(v_6\) & \(v_7\) & \(v_8\) & \(v_9\) & \(v_{10}\) & \(v_{11}\) \\
+        \bhline{1pt}
+        \(\alpha(v)\) & 1       & 3       & 10      & 7       & 2       & 3       & 10      & 0       & 1       & 2       & 10         & 0          \\
+        \hline
+        \(\beta(v)\)  & 9       & 4       & 5       & 6       & 9       & 4       & 5       & 6       & 8       & 4       & 5          & 6          \\
+        \hline
+    \end{tabular}
+    \label{tab:no-greedy-colorings}
+\end{table}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/no_greedy_change.pdf}
+    \caption{\((G,\alpha, \beta)\)に対する貪欲法の動作}
+    \label{fig:no-greedy-change}
+\end{figure}
+
+\sectionforthm{遷移問題がNP完全となるような遷移制約} \label{sec:np-comp}
+\begin{figure}[tb]
+    \begin{center}
+        \includegraphics[width=\linewidth]{images/np_comp_polytree.pdf}
+        \caption{遷移問題がNP完全となる多向木\cite{osawaphd2020}}
+        \label{fig:np-comp-old}
+    \end{center}
+\end{figure}
+
+\begin{figure}[tb]
+    \begin{center}
+        \includegraphics[width=.85\linewidth]{images/np_comp_polytree_new.pdf}
+        \caption{新たに導入した，遷移問題がNP完全となる多向木\(\Rarrow_\text{np}\)}
+        \label{fig:np-comp-new}
+    \end{center}
+\end{figure}
+
+Osawa~\cite{osawaphd2020}は，遷移問題がNP完全となるような多向木の遷移制約が存在することを示した．\cref{fig:np-comp-old}の多向木がそれにあたる．
+本章では，遷移問題がNP完全となる，よりサイズの小さい新たな多向木\(\Rarrow_\text{np}\)の存在を示す．\(\Rarrow_\text{np}\)を次のように定義する（\cref{fig:np-comp-new}）．
+\begin{align*}
+    V(\Rarrow_\text{np}) = \{ & c_{v_u}^s, c_{v_u}^t, c_{v_{k0}}^s, c_{v_{k1}}^s, c_{v_{k2}}^s, c_{v_{k3}}^s,  c_{v_{k0},v_{k1},v_{k2},v_{k3}}^t,                    \\
+                              & c_{v_{\ell0}}^s, c_{v_{\ell1}}^s, c_{v_{\ell2}}^s, c_{v_{\ell3}}^s,  c_{v_{\ell0}, v_{\ell1},v_{\ell2},v_{\ell3}}^t,                 \\
+                              & c_{V_{0}}^s, c_{V_{1}}^s, c_{V_{2}}^s, c_{V_{3}}^s,  c_{V_{0}}^t, c_{V_{1}}^t, c_{V_{2}}^t, c_{V_{3}}^t,                             \\
+                              & c_{v_{r0},v_{r1},v_{r2},v_{r3}}^s, c_{v_{r0}}^t, c_{v_{r1}}^t, c_{v_{r2}}^t, c_{v_{r3}}^t, c_\ell, c_0, c_1, c_2,  c_r\},            \\
+    A(\Rarrow_\text{np}) = \{ & (c_{v_{k0}}^s, c_{v_{\ell0}}^s),  (c_{v_{k1}}^s, c_{v_{\ell1}}^s), (c_{v_{k2}}^s, c_{v_{\ell2}}^s), (c_{v_{k3}}^s, c_{v_{\ell3}}^s), \\
+                              & (c_{v_{\ell0}}^s, c_{V_{0}}^s), (c_{v_{\ell1}}^s, c_{V_{1}}^s), (c_{v_{\ell2}}^s, c_{V_{2}}^s), (c_{v_{\ell3}}^s, c_{V_{3}}^s),      \\
+                              & (c_{V_{0}}^s, c_\ell), (c_{V_{1}}^s, c_\ell), (c_{V_{2}}^s, c_\ell), (c_{V_{3}}^s, c_\ell),                                          \\
+                              & (c_\ell, c_{v_{\ell0},v_{\ell1},v_{\ell2},v_{\ell3}}^t), (c_\ell, c_2), (c_2, c_1), (c_1, c_0), (c_0, c_r),                          \\
+                              & (c_{v_{r0},v_{r1},v_{r2},v_{r3}}^s, c_{v_u}^s), (c_{v_u}^s, c_r), (c_r, c_{v_u}^t), (c_{v_u}^t, c_{v_{k0},v_{k1},v_{k2},v_{k3}}^t),  \\
+                              & (c_r, c_{V_{0}}^t), (c_r, c_{V_{1}}^t), (c_r, c_{V_{2}}^t), (c_r, c_{V_{3}}^t),                                                      \\
+                              & (c_{V_{0}}^t, c_{v_{r_0}}^t), (c_{V_{1}}^t, c_{v_{r_1}}^t), (c_{V_{2}}^t, c_{v_{r_2}}^t), (c_{V_{3}}^t, c_{v_{r_3}}^t)\}.
+\end{align*}
+
+\begin{thm} \label{thm:np-comp}
+    \(\Rarrow_\text{np}\)遷移制約下の遷移問題はNP完全である．
+\end{thm}
+\begin{proof}
+    Osawa~\cite{osawaphd2020}の証明と同様に，平面的グラフの3彩色問題\cite{GAREY1976237}からの帰着を行う．
+    すべての平面的グラフは4彩色可能であり，その4彩色を多項式時間で求めることができる\cite{robertson1996efficiently}．\(G\)を平面的グラフとし，その4彩色\(\gamma_\text{F} \colon V(G) \to \{0,1,2,3\} \)を多項式時間で与える．このとき，頂点集合\(V(G)\)を4つの部分集合\(V_0,V_1,V_2,V_3\)に分割することができる．ここで，\(V_i = \{v \in V(G) \mid \gamma_\text{F}(v) = i\}\)である．
+
+    さて，\(G\)より彩色遷移問題のインスタンスを構成する．\(G'\)を次のように定義する（\cref{fig:np-comp-gadget-graph}）．
+    \begin{align*}
+        V(G') = & V(G) \cup \{v_{k0},v_{k1},v_{k2},v_{k3},v_{\ell0},v_{\ell1},v_{\ell2},v_{\ell3},v_u,v_{r0},v_{r1},v_{r2},v_{r3}\}, \\
+        E(G') = & E(G) \cup \bigcup_{i=\{0,1,2,3\}} \{\{v_{\ell{i}},v\}, \{v_{ri},v\} \mid v \in V_i\}                               \\
+                & \cup \bigcup_{i= \{0,1,2,3\}} \{\{v_{k_i},v_{\ell{i}}\}, \{v_{k_i},v_u\}, \{v_{\ell{i}}, v_u\}\}.
+    \end{align*}
+
+    \begin{figure}[tb]
+        \begin{center}
+            \includegraphics[width=.70\linewidth]{images/np_comp_gadget.pdf}
+            \caption{グラフ\(G'\)}
+            \label{fig:np-comp-gadget-graph}
+        \end{center}
+    \end{figure}
+
+    また，\(G'\)の初期の彩色\(\alpha\)と目的の彩色\(\beta\)を次のように定める．
+    \begin{align*}
+        \alpha(v) & =
+        \begin{cases*}
+            c_{V_i}^s                         & if \(v \in V_i\),                               \\
+            c_{v_{r0},v_{r1},v_{r2},v_{r3}}^s & if \(v \in \{v_{r0},v_{r1}, v_{r2}, v_{r3}\}\), \\
+            c_v^s                             & otherwise;
+        \end{cases*} \\
+        \beta(v)  & =
+        \begin{cases*}
+            c_{V_i}^t                                     & if \(v \in V_i\),                                           \\
+            c_{v_{\ell0},v_{\ell1},v_{\ell2},v_{\ell3}}^t & if \(v \in \{v_{\ell0},v_{\ell1}, v_{\ell2}, v_{\ell3}\}\), \\
+            c_{v_{k0},v_{k1},v_{k2},v_{k3}}^t             & if \(v \in \{v_{k0}, v_{k1}, v_{k2}, v_{k3}\}\),            \\
+            c_v^t                                         & otherwise.
+        \end{cases*}
+    \end{align*}
+
+    \(G\)に3彩色が存在するとき，かつそのときに限り，\((\alpha,\beta)\)-遷移系列が存在することを示す．まず，\(G\)に3彩色\(\gamma_T \colon V(G) \to \{0,1,2\}\)が存在するならば次のように\((\alpha,\beta)\)-遷移系列が構成できる．
+    \begin{enumerate}
+        \item \(\gamma_T(v) = 0\)である頂点\(v \in V(G)\)の色を\(c_{V_i}^s\) \((i \in \{0,1,2,3\})\)から\(c_0\)に変更する．
+        \item \(\gamma_T(v) = 1\)である頂点\(v \in V(G)\)の色を\(c_{V_i}^s\) \((i \in \{0,1,2,3\})\)から\(c_1\)に変更する．
+        \item \(\gamma_T(v) = 2\)である頂点\(v \in V(G)\)の色を\(c_{V_i}^s\) \((i \in \{0,1,2,3\})\)から\(c_2\)に変更する．
+        \item \(v_{\ell{i}}\) \((i \in \{0,1,2,3\})\)の色を\(c_{v_{\ell{i}}}^s\)から\(c_{v_{\ell0},v_{\ell1},v_{\ell2},v_{\ell3}}^t\)に変更する．
+        \item \(v_{ki}\) \((i \in \{0,1,2,3\})\)の色を\(c_{v_{ki}}^s\)から\(c_{v_{k0},v_{k1},v_{k2},v_{k3}}^t\)に変更する．
+        \item \(v_u\)の色を\(c_{v_u}^s\)から\(c_{v_u}^t\)に変更する．
+        \item \(v_{ri}\) \((i \in \{0,1,2,3\})\)の色を\(c_{v_{r0},v_{r1},v_{r2},v_{r3}}^s\)から\(c_{v_{ri}}^t\)に変更する．
+        \item \(\gamma_T(v) = 0\)である頂点\(v \in V(G)\)の色を\(c_3\)から\(c_{V_i}^t\) \((i \in \{0,1,2,3\})\)に変更する．
+        \item \(\gamma_T(v) = 1\)である頂点\(v \in V(G)\)の色を\(c_1\)から\(c_{V_i}^t\) \((i \in \{0,1,2,3\})\)に変更する．
+        \item \(\gamma_T(v) = 2\)である頂点\(v \in V(G)\)の色を\(c_2\)から\(c_{V_i}^t\) \((i \in \{0,1,2,3\})\)に変更する．
+    \end{enumerate}
+    各ステップにおいてある頂点\(v \in V(G)\)をとりその色をある\(c \in V(\Rarrow)\)から\(c' \in V(\Rarrow)\)に変更しているが，その時点で\([c,c']\)有向パス上の色になっている\(v\)の隣接頂点は存在していない．したがって，以上のステップは正しい\((\alpha,\beta)\)-遷移系列を構成している．
+
+    次に逆を示す．\((\alpha, \beta)\)-遷移系列\(\mathcal{W}\)が存在すると仮定する．\(v \in V_0\)とする．\(\mathcal{W}\)よりいくつかの彩色を次のようにとる．
+    \begin{itemize}
+        \item \(\gamma_{v,c_2}\)を\(\mathcal{W}\)において初めて\(\gamma_{v,c_2}(v) = c_2\)となるものとする．
+        \item \(\gamma_{v_{\ell0}}\)を\(\mathcal{W}\)において初めて\(\gamma_{v_{\ell1}}(v_{\ell0}) = c_{v_{\ell0}, v_{\ell1}, v_{\ell2}, v_{\ell3}}^t\)となるものとする．
+        \item \(\gamma_{v_{k0}}\)を\(\mathcal{W}\)において初めて\(\gamma_{v_{k0}}(v_{k0}) = c_{v_{k0}, v_{k1}, v_{k2}, v_{k3}}^t\)となるものとする．
+        \item \(\gamma_{v_u}\)を\(\mathcal{W}\)において初めて\(\gamma_{v_u}(v_u) = c_{v_u}^t\)となるものとする．
+        \item \(\gamma_{v_{r0}}\)を\(\mathcal{W}\)において初めて\(\gamma_{v_{r0}}(v_{r0}) = c_r\)となるものとする．
+        \item \(\gamma_{v,c_r}\)を\(\mathcal{W}\)において初めて\(\gamma_{v,c_r}(v) = c_r\)となるものとする．
+    \end{itemize}
+    簡単のため，2つの彩色\(\gamma_i,\gamma_{i'} \in \mathcal{W} = (\gamma_0, \gamma_1, \dots, \gamma_h)\)に対し，\(i < i'\)ならば\(\gamma_i \prec \gamma_{i'}\)と書くことにする．このとき，次の関係が成り立つ．
+    \begin{itemize}
+        \item (\hspace{1pt}\(\gamma_{v,c_2} \prec \gamma_{v_{\ell0}}\)\hspace{1pt}) \(\gamma_{v_{\ell0}}\)は必ず\(\gamma_{v,c_2}\)のあとでなければならない．
+        \item (\hspace{2pt}\(\gamma_{v_{\ell0}} \prec \gamma_{v_{k0}}\)\hspace{2pt}) \(\gamma_{v_{k0}}\)は必ず\(\gamma_{v_{\ell0}}\)のあとでなければならない．
+        \item (\hspace{3.5pt}\(\gamma_{v_{k0}} \prec \gamma_{v_u}\)\hspace{3.5pt}) \(\gamma_{v_u}\)は必ず\(\gamma_{v_{k0}}\)のあとでなければならない．
+        \item (\hspace{3.5pt}\(\gamma_{v_u} \prec \gamma_{v_{r0}}\)\hspace{3.5pt}) \(\gamma_{v_{r0}}\)は必ず\(\gamma_{v_u}\)のあとでなければならない．
+        \item (\hspace{1pt}\(\gamma_{v_{r0}} \prec \gamma_{v,c_r}\)\hspace{1pt}) \(\gamma_{v,c_r}\)は必ず\(\gamma_{v_{r0}}\)のあとでなければならない．
+    \end{itemize}
+    したがって，\(\gamma_{v,c_2} \prec \gamma_{v_{\ell0}} \prec \gamma_{v_{k0}} \prec \gamma_{v_u} \prec \gamma_{v_{r0}} \prec \gamma_{v,c_r}\)が成り立つ．\(\mathcal{W}\)において\(\gamma_{v,c_2}\)と\(\gamma_{v,c_r}\)の間では，頂点\(v\)の色は\(c_0,c_1,c_2\)のいずれかになっている．よって，\(\gamma_{v_u}(v) \in \{c_0, c_1, c_2\}\)が成り立つ．
+    \(w \in V_1 \cup V_2 \cup V_3\)に対しても同様に考えることで，\(\gamma_{v_u}(w) \in \{c_0, c_1, c_2\}\)が成り立つ．したがって，\(G\)に制限した\(\gamma_{v_u}|_{V(G)}\)は\(G\)の3彩色になっている．
+\end{proof}
+
+\sectionforthm{おわりに} \label{sec:conclusion}
+本稿では，マルチツリー遷移制約下の彩色遷移問題に対する貪欲法を導入した．また，貪欲法で判定可能な遷移制約となるための十分条件(CP)，(CV)，(NCE)を導入した．そして，これらの条件に関して計算機実験を行い，10頂点以下の多向木は全て貪欲法で判定可能な遷移制約であることを示した．また，\(\Rarrow\)遷移制約下の彩色遷移問題がNP完全となるような新たな多向木\(\Rarrow\)の存在を示した．
+
+今後の展望としては，貪欲法で判定可能な遷移制約となるための新たな条件に関する研究が考えられる．現在の段階では，(CP)，(CV)，(NCE)の三つの条件が貪欲法で判定できる遷移制約であるための必要十分条件になっているかは明らかではない．貪欲法で判定できる遷移制約であるための新たな十分条件や必要十分条件を調べることで，マルチツリー遷移制約下の彩色遷移問題の計算量の分類を進めることができる．こうした方向の研究において，本研究で導入したパス関係グラフが有用であることが期待できる．また，貪欲法以外の多項式時間アルゴリズムの研究も興味深いテーマである．もう一つの方向性として，彩色遷移問題だけでなく，グラフ準同型遷移問題や制約充足遷移問題などの他の組合せ遷移問題にも遷移制約を導入することが考えられる．こうした組合せ遷移問題においても，遷移制約によって計算量が分類が得られる可能性がある．
+
+\acknowledgments
+本研究を進めるにあたってご指導頂いた指導教員の川原純先生に深く感謝いたします．共同で岩政勇仁先生にもご指導いただきました．心より感謝いたします．また，日頃からお世話になっている湊真一先生をはじめとする湊研究室の皆様にもお礼申し上げます．
+
+\nocite{*}
+\bibliographystyle{kuissort}			% 文献スタイルの指定
+\bibliography{main}				% 参考文献の出力
+
+\end{document}

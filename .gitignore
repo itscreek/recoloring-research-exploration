@@ -1,0 +1,15 @@
+# Heavy / environment dirs shared across worktrees via symlink (never committed)
+venv/
+FTMR/
+
+# Python caches
+**/__pycache__/
+*.pyc
+*.pyo
+
+# transient background-task logs
+tmp/*.output
+*.log
+
+# parallel-session artifacts
+session.log
