@@ -10,13 +10,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p results
 
-# 1. FTMR (the C++ CP/CV/NCE oracle) — not in git; must be present already
+# 1. FTMR (the C++ CP/CV/NCE oracle) — source is tracked in git; only its
+#    build/ output is ignored and gets (re)built here
 if [ ! -d FTMR ]; then
-    echo "!! FTMR/ is missing (it is not tracked in git)."
-    echo "   Copy it from an existing machine first, e.g.:"
-    echo "     rsync -a user@host:/home/jukia/recoloring_problem/explorations/20260707/FTMR/ ./FTMR/"
-    echo "   then re-run this script.  (Python-only work is possible without"
-    echo "   it, but the validation standard requires the oracle.)"
+    echo "!! FTMR/ is missing — it IS tracked in git, so this clone looks"
+    echo "   incomplete; re-clone or restore it, then re-run this script."
+    echo "   (Python-only work is possible without it, but the validation"
+    echo "   standard requires the oracle.)"
     FTMR_OK=0
 else
     if ! ./FTMR/build/tools/ftmr_check --help >/dev/null 2>&1; then

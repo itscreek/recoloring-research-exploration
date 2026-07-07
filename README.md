@@ -26,8 +26,8 @@ $n{=}11$ polytrees). The ranked open questions are in `research_note.md` §10.0.
 | `docs/` | session reports 1–5 / 6 / 7, `research_note.tex`, FTMR interface doc, and `docs/results_20260702/` = archived result logs (results01–13) of sessions 6–7 |
 | `data/` | the 9 satisfies-none $n{=}11$ and 238 $n{=}12$ polytrees (`.dot`) |
 | `tests/` | pytest suite for the FTMR wrapper/CLI |
-| `FTMR/` | the C++ CP/CV/NCE oracle — **not tracked in git**, see below |
-| `venv/` | Python virtualenv — **not tracked in git**, see below |
+| `FTMR/` | the C++ CP/CV/NCE oracle — **source tracked in git**; `FTMR/build/` is not (the setup script rebuilds it) |
+| `venv/` | Python virtualenv — **not tracked in git** (the setup script creates it) |
 
 ## Setup on a new machine
 
@@ -43,17 +43,13 @@ Steps:
 ```bash
 git clone <this-repo-url> 20260707
 cd 20260707
-
-# FTMR is gitignored (unpublished C++ oracle) — copy it from an existing
-# machine into ./FTMR, e.g.:
-rsync -a user@host:/home/jukia/recoloring_problem/explorations/20260707/FTMR/ ./FTMR/
-
-# then build + venv + verify, all in one:
 ./setup_from_clone.sh
 ```
 
-The script creates the venv, installs `requirements.txt`, builds FTMR if its binary
-does not run, and executes the verification below. It is idempotent.
+That is all: the FTMR **source** is tracked in the repository (only its `build/`
+output and `venv/` are gitignored), so the script can do everything — it builds
+FTMR, creates the venv, installs `requirements.txt`, and executes the verification
+below. It is idempotent (re-runs only rebuild what is missing/broken).
 
 Manual equivalent, if you prefer:
 

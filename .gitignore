@@ -1,6 +1,6 @@
-# Heavy / environment dirs shared across worktrees via symlink (never committed)
+# Heavy / environment dirs (never committed; FTMR source IS tracked, its build/ is not)
 venv/
-FTMR/
+FTMR/build/
 
 # Python caches
 **/__pycache__/
