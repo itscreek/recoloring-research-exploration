@@ -8,6 +8,7 @@
 # its binary does not run).
 set -euo pipefail
 cd "$(dirname "$0")"
+mkdir -p results
 
 # 1. FTMR (the C++ CP/CV/NCE oracle) — not in git; must be present already
 if [ ! -d FTMR ]; then
